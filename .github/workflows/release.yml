@@ -21,7 +21,8 @@ jobs:
           node-version: "22"
       - run: python3 tools/validate.py
       - run: python3 tools/sync-manifests.py --check
-      - run: npm install -g @anthropic-ai/claude-code
+      - run: python3 -m unittest discover -s tests -t . -b
+      - run: npm install -g "@anthropic-ai/claude-code@2.1.352"
       - run: claude plugin validate .
       - name: Tag matches the plugin's version
         run: |

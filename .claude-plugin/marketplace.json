@@ -23,23 +23,6 @@
         "agents"
       ],
       "category": "monitoring"
-    },
-    {
-      "name": "starter-plugin",
-      "source": "./plugins/starter-plugin",
-      "description": "Starter plugin demonstrating the canonical layout, manifest and a fully-evaluated example skill.",
-      "version": "0.1.0",
-      "author": {
-        "name": "0xStackRover"
-      },
-      "license": "MIT",
-      "homepage": "https://github.com/krafterlabs/skills",
-      "repository": "https://github.com/krafterlabs/skills",
-      "keywords": [
-        "starter",
-        "template"
-      ],
-      "category": "development"
     }
   ]
 }
