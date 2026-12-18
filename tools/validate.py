@@ -7,6 +7,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 NAME_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
+SEMVER_RE = re.compile(r"^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$")
+# Every SKILL.md must have these H2 sections (case-insensitive, any order).
+REQUIRED_SECTIONS = ("when to use", "steps", "output")
 errors = []
 
 
@@ -36,6 +39,20 @@ def parse_frontmatter(text):
     return fm
 
 
+def metadata_block(text):
+    """Return the `metadata:` map of a frontmatter as a dict of strings."""
+    m = re.match(r"^---\n(.*?)\n---\n", text, re.S)
+    if not m:
+        return {}
+    b = re.search(r"^metadata:[ \t]*\n((?:[ \t]+.*(?:\n|$))+)", m.group(1) + "\n", re.M)
+    out = {}
+    for line in (b.group(1).splitlines() if b else []):
+        kv = re.match(r"^\s+([A-Za-z_-]+):\s*(.*)$", line)
+        if kv:
+            out[kv.group(1)] = kv.group(2).strip().strip("\"'")
+    return out
+
+
 def load_json(path):
     try:
         return json.loads(path.read_text())
@@ -60,10 +77,24 @@ def check_skill(sdir):
         return
     if fm.get("name") != sdir.name:
         err(skill_md, f"name '{fm.get('name')}' must equal folder '{sdir.name}'")
+    meta = metadata_block(text)
+    if not SEMVER_RE.match(meta.get("version", "")):
+        err(skill_md, "frontmatter needs 'metadata:' with a semver 'version' (e.g. version: \"0.1.0\")")
+    if not fm.get("license"):
+        err(skill_md, "frontmatter needs 'license'")
+    body_only = re.sub(r"^---\n.*?\n---\n", "", text, count=1, flags=re.S)
+    if not re.search(r"^# \S", body_only, re.M):
+        err(skill_md, "missing a top-level '# Title' heading")
+    headings = {h.strip().lower() for h in re.findall(r"^##\s+(.+)$", body_only, re.M)}
+    for sec in REQUIRED_SECTIONS:
+        if sec not in headings:
+            err(skill_md, f"missing required section '## {sec.title()}'")
     d = fm.get("description", "")
     if not d:
         err(skill_md, "missing description")
     else:
+        if len(d) < 40:
+            err(skill_md, f"description is {len(d)} chars (min 40): say what it does and when to use it")
         if len(d) > 1024:
             err(skill_md, f"description is {len(d)} chars (max 1024)")
         if "<" in d or ">" in d:
@@ -122,14 +153,30 @@ def check_plugin(pdir):
         if isinstance(data, dict):
             if data.get("name") != pdir.name:
                 err(pj, f"name must equal folder '{pdir.name}'")
-            for k in ("version", "description"):
+            for k in ("version", "description", "license", "homepage", "repository", "category"):
                 if not isinstance(data.get(k), str) or not data[k]:
                     err(pj, f"missing '{k}'")
+            if isinstance(data.get("version"), str) and not SEMVER_RE.match(data["version"]):
+                err(pj, f"version '{data['version']}' is not semver")
+            if isinstance(data.get("description"), str) and len(data["description"]) > 300:
+                err(pj, "description is over 300 chars")
+            au = data.get("author")
+            if not (isinstance(au, dict) and au.get("name")):
+                err(pj, "missing 'author.name'")
+            kw = data.get("keywords")
+            if not (isinstance(kw, list) and kw and all(isinstance(x, str) and x for x in kw)):
+                err(pj, "'keywords' must be a non-empty list of strings (they become marketplace tags)")
             ext = data.get("extensions")
             if ext is not None and not isinstance(ext, dict):
                 err(pj, "'extensions' must be an object")
         elif data is not None:
             err(pj, "must be a JSON object")
+    cmds = pdir / "commands"
+    if cmds.is_dir():
+        for c in sorted(cmds.glob("*.md")):
+            cfm = parse_frontmatter(c.read_text())
+            if not cfm or not cfm.get("description"):
+                err(c, "command needs YAML frontmatter with a 'description'")
     skills = pdir / "skills"
     if skills.is_dir():
         for s in sorted(p for p in skills.iterdir() if p.is_dir()):

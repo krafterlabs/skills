@@ -8,25 +8,70 @@ permissions:
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
+env:
+  CLAUDE_CODE_VERSION: "2.1.352"
+
 jobs:
-  validate:
+  # Decide whether the slow plugin job is needed. Never filter the workflow
+  # trigger by path: a filtered workflow cannot report the required ci-ok check.
+  changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    outputs:
+      plugins: ${{ steps.diff.outputs.plugins }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: diff
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if [ "$EVENT" != "pull_request" ]; then
+            echo "plugins=true" >> "$GITHUB_OUTPUT"
+          elif git diff --name-only "$BASE" HEAD | grep -Eq '^(plugins/|\.claude-plugin/|tools/|\.github/workflows/)'; then
+            echo "plugins=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "plugins=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  python:
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.13"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: ${{ matrix.python-version }}
       - name: Validate skills and plugins
         run: python3 tools/validate.py
       - name: Check manifests are in sync
         run: python3 tools/sync-manifests.py --check
+      - name: Run the Python test suite
+        run: python3 -m unittest discover -s tests -t . -b -v
+
+  plugins:
+    needs: changes
+    if: needs.changes.outputs.plugins == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: claude-code-${{ env.CLAUDE_CODE_VERSION }}
       - name: Install Claude Code
-        run: npm install -g @anthropic-ai/claude-code
-      - name: Validate marketplace with Claude Code
+        run: npm install -g "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}"
+      - name: Validate the marketplace
         run: claude plugin validate .
       - name: Run plugin tests
         run: |
@@ -34,10 +79,10 @@ jobs:
             if [ -d "$p/hooks" ]; then claude plugin test "$p"; fi
           done
 
-  # Single required check for the master ruleset.
+  # Single required check for the master ruleset. Skipped jobs pass.
   ci-ok:
     if: always()
-    needs: [validate]
+    needs: [changes, python, plugins]
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:

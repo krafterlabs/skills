@@ -1,24 +1,53 @@
 # krafterlabs-core
 
-The Krafterlabs band: a one-row band above the Claude Code prompt for the ACP control plane.
+The Krafterlabs band: one row above the Claude Code prompt that shows what the ACP control plane is doing, without leaving the conversation.
 
-Left: running agents, counted as top-level `claude` processes from `ps` (a `claude` whose parent is another `claude` is not counted). If `ps` fails it falls back to `acp state --json` (running_agents, else running tickets plus native subagents).
-Middle: the two providers closest to their `quota_ceiling_pct` (`acp quota status --json`), marked with △ near and ▲ at the ceiling; dimmed with `~` when the data is over a minute old.
-Command: `band [on|off]` (on is the default; fold collapses it to a chip).
-Right: a `Dashboard ↗` button (opens the ACP dashboard at http://localhost:6900; start it separately, the band only opens the link) and an `ACP TUI` button (runs `acp tui` with the terminal handed over; also `/acp`). `/core fold` collapses it to a chip.
-
-Enabled by default. Turn it off in the plugin config (`enabled`) or with `band on|off`, which is remembered across sessions and wins over the config. Off makes no `acp` calls.
-Data is polled every 5 seconds and cached; a failed or slow (over 1.5s) call keeps the last values.
+```
+● 3 running   claude 71%△   gemini 40%        [ Dashboard ↗ ]  [ ACP TUI ]
+```
 
 ## Install
 
-Needs the `acp` binary on your `PATH` (`~/.local/bin` is added for you). From this repo's marketplace:
+Needs the `acp` binary on your `PATH` (`~/.local/bin` is added for you).
 
-```
+```bash
 claude plugin marketplace add krafterlabs/skills
 claude plugin install krafterlabs-core@krafterlabs
 ```
 
-From a local clone: `tools/install-local.sh krafterlabs-core`. Update with `claude plugin update krafterlabs-core@krafterlabs`. Claude Code only: the plugin sets `platforms: ["claude"]`, so no Cursor manifest is generated.
+Restart Claude Code. The [main README](../../README.md#add-the-marketplace) explains every way to add the marketplace, including per project, and what to do when search finds nothing. From a local clone use `tools/install-local.sh krafterlabs-core`.
 
-Moved here from the ACP repo (ACP no longer installs it). The tests beside the code (`hooks/*.test.ts`, `*.test.tsx`) run with `claude plugin test`.
+## What the band shows
+
+| Area | Shows | Source |
+|---|---|---|
+| Left | Running agents: top-level `claude` processes (a `claude` whose parent is another `claude` is not counted) | `ps`, falling back to `acp state --json` |
+| Middle | The two providers nearest their `quota_ceiling_pct`, marked `△` near and `▲` at the ceiling; dimmed with `~` when the data is over a minute old | `acp quota status --json` |
+| Right | **Dashboard ↗** opens `http://localhost:6900` (start the dashboard separately; the band only opens the link). **ACP TUI** runs `acp tui` with the terminal handed over | `xdg-open` or `open`; `acp tui` |
+
+## Commands
+
+| Command | Effect |
+|---|---|
+| `/krafterlabs-core:band` | Turn the band on (same as `on`) |
+| `/krafterlabs-core:band on` | Show the band |
+| `/krafterlabs-core:band off` | Hide the band and make no `acp` calls |
+| `/krafterlabs-core:band fold` | Collapse the band to a one-button chip |
+| `/acp` | Open the ACP TUI |
+
+The choice is remembered across sessions and wins over the plugin config. The band is on by default; the `enabled` option in the plugin config changes that default.
+
+## Behaviour
+
+Data is polled every 5 seconds and cached. A call that fails or takes over 1.5 seconds keeps the last values, so the band never blocks or flickers. When a provider reaches its ceiling a toast appears once.
+
+## Update and remove
+
+```bash
+claude plugin update krafterlabs-core@krafterlabs
+claude plugin uninstall krafterlabs-core@krafterlabs
+```
+
+## Development
+
+The plugin sets `platforms: ["claude"]`, so no Cursor manifest is generated. Tests sit beside the code (`hooks/*.test.ts`, `*.test.tsx`) and run with `claude plugin test plugins/krafterlabs-core`. The band moved here from the ACP repo; see [ADR 0002](../../docs/adr/0002-acp-band-lives-here.md).

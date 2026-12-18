@@ -4,12 +4,5 @@
     "name": "0xStackRover"
   },
   "description": "Krafterlabs plugins and skills for Claude Code and Cursor, including the Krafterlabs band for the ACP control plane.",
-  "plugins": [
-    {
-      "name": "starter-plugin",
-      "source": "./plugins/starter-plugin",
-      "description": "Starter plugin demonstrating the canonical layout, manifest and a fully-evaluated example skill.",
-      "version": "0.1.0"
-    }
-  ]
+  "plugins": []
 }

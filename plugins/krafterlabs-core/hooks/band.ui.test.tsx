@@ -18,7 +18,7 @@ for (const surface of ['terminal', 'desktop'] as const) {
     const ui = await $.ui.mount(BAND)
     expect(await ui.find({ type: 'Button', key: 'tui' })).toBeDefined()
     expect(await ui.find({ type: 'Button', key: 'dashboard' })).toBeDefined()
-    await $.command.run({ command: 'band', args: 'fold' })
+    await $.command.run({ command: 'krafterlabs-core:band', args: 'fold' })
     expect(await ui.find({ type: 'Button', key: 'unfold' })).toBeDefined()
     expect(await ui.find({ type: 'Button', key: 'tui' })).toBeUndefined()
     await ui.unmount()
@@ -26,9 +26,9 @@ for (const surface of ['terminal', 'desktop'] as const) {
 
   test(`${surface}: band with no argument turns it on`, async ($, on) => {
     stubs(on)
-    const out = await $.command.run({ command: 'band', args: '' })
+    const out = await $.command.run({ command: 'krafterlabs-core:band', args: '' })
     expect(JSON.stringify(out)).toContain('Krafterlabs band: on')
-    await $.command.run({ command: 'band', args: 'off' })
+    await $.command.run({ command: 'krafterlabs-core:band', args: 'off' })
     await new Promise(r => setTimeout(r, 50))
   })
 

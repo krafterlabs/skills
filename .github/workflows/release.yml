@@ -1,9 +1,10 @@
 name: release
-# Push a tag like v0.2.0 to publish. The marketplace itself is this repo:
+# Push a per-plugin tag like krafterlabs-core-v0.2.0 (plugin name, "-v", version)
+# to publish that plugin. The marketplace itself is this repo:
 # users run `claude plugin marketplace add krafterlabs/skills`.
 on:
   push:
-    tags: ["v*"]
+    tags: ["*-v[0-9]*"]
 permissions:
   contents: write
 jobs:
@@ -20,16 +21,23 @@ jobs:
           node-version: "22"
       - run: python3 tools/validate.py
       - run: python3 tools/sync-manifests.py --check
-      - run: npm install -g @anthropic-ai/claude-code
+      - run: python3 -m unittest discover -s tests -t . -b
+      - run: npm install -g "@anthropic-ai/claude-code@2.1.352"
       - run: claude plugin validate .
-      - name: Tag matches every plugin version
+      - name: Tag matches the plugin's version
         run: |
           python3 - <<'PY'
-          import json, glob, os, sys
-          tag = os.environ["GITHUB_REF_NAME"].lstrip("v")
-          bad = [p for p in glob.glob("plugins/*/plugin.json") if json.load(open(p))["version"] != tag]
-          if bad:
-              sys.exit(f"tag {tag} != version in: {bad}")
+          import json, os, re, sys
+          m = re.fullmatch(r"(.+)-v(\d.*)", os.environ["GITHUB_REF_NAME"])
+          if not m:
+              sys.exit("tag must look like <plugin>-v<version>")
+          name, ver = m.groups()
+          try:
+              have = json.load(open(f"plugins/{name}/plugin.json"))["version"]
+          except OSError:
+              sys.exit(f"no plugin named {name}")
+          if have != ver:
+              sys.exit(f"tag version {ver} != plugins/{name}/plugin.json version {have}")
           PY
       - name: Create GitHub release
         env:
