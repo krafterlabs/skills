@@ -1,0 +1,12 @@
+---
+description: Repo architecture and non-negotiable layout/manifest rules
+alwaysApply: true
+---
+
+Follow `AGENTS.md` in full. Key points:
+
+- Plugins live at `plugins/<kebab-name>/`; `skills/`, `commands/`, `rules/`, `hooks/` sit at the plugin root, never inside `.claude-plugin/` or `.cursor-plugin/`.
+- `plugins/<name>/plugin.json` is the canonical manifest (supports `extensions.com.openai`).
+- Never hand-edit any generated `.claude-plugin/*` or `.cursor-plugin/*` file; run `python3 tools/sync-manifests.py`.
+- All skills follow the Agent Skills spec (agentskills.io).
+- Before finishing skill work run `python3 tools/validate.py` and fix all errors.
