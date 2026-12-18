@@ -1,4 +1,4 @@
-# krafterlabs-core
+# acp
 
 The Krafterlabs band: a one-row band above the Claude Code prompt for the ACP control plane.
 
@@ -15,9 +15,9 @@ Needs the `acp` binary on your `PATH` (`~/.local/bin` is added for you). From th
 
 ```
 claude plugin marketplace add krafterlabs/skills
-claude plugin install krafterlabs-core@krafterlabs
+claude plugin install acp@krafterlabs
 ```
 
-From a local clone: `tools/install-local.sh krafterlabs-core`. Update with `claude plugin update krafterlabs-core@krafterlabs`. Claude Code only: the plugin sets `platforms: ["claude"]`, so no Cursor manifest is generated.
+From a local clone: `tools/install-local.sh acp`. Update with `claude plugin update acp@krafterlabs`. Claude Code only: the plugin sets `platforms: ["claude"]`, so no Cursor manifest is generated.
 
 Moved here from the ACP repo (ACP no longer installs it). The tests beside the code (`hooks/*.test.ts`, `*.test.tsx`) run with `claude plugin test`.
