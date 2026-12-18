@@ -5,6 +5,6 @@ export type Snapshot = { running: number; rows: Row[]; at: number; isOk: boolean
 
 declare module 'claude-code' {
   interface PluginState {
-    'acp-band': { mode: Mode; snapshot: Snapshot | null }
+    'krafterlabs-band': { mode: Mode; snapshot: Snapshot | null }
   }
 }

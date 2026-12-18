@@ -10,7 +10,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 PLATFORMS = (".claude-plugin", ".cursor-plugin")
 OWNER = {"name": "0xStackRover"}
-MARKETPLACE_NAME = "skills"
+MARKETPLACE_NAME = "krafterlabs"
+DESCRIPTION = "Krafterlabs plugins and skills for Claude Code and Cursor, including the Krafterlabs band for the ACP control plane."
 
 
 def render(obj):
@@ -39,7 +40,7 @@ def build():
             })
     for plat in PLATFORMS:
         out[ROOT / plat / "marketplace.json"] = render(
-            {"name": MARKETPLACE_NAME, "owner": OWNER, "plugins": entries[plat]})
+            {"name": MARKETPLACE_NAME, "owner": OWNER, "description": DESCRIPTION, "plugins": entries[plat]})
     return out
 
 

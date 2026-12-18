@@ -40,3 +40,18 @@ export async function openTui($: Engine): Promise<void> {
   }
   $.ui.toast(`Can't open the ACP TUI (${reasons.join('; ')}). Run in a terminal: ${TUI_COMMAND}`)
 }
+
+export const DASHBOARD_URL = 'http://localhost:6900'
+
+const openers = (url: string): string[][] => [['xdg-open', url], ['open', url]]
+
+export async function openDashboard($: Engine): Promise<void> {
+  for (const argv of openers(DASHBOARD_URL)) {
+    try {
+      if ((await $.process.run(argv, { timeoutMs: 3000 })).exitCode === 0) return
+    } catch {
+      // try the next opener
+    }
+  }
+  $.ui.toast(`ACP dashboard: ${DASHBOARD_URL}`)
+}

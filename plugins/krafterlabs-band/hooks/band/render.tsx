@@ -5,7 +5,7 @@ import { isStale, MARK } from './severity'
 
 const COLOR = { calm: undefined, warning: 'warning', alarm: 'error' } as const
 
-type Actions = { onOpen: () => void; onUnfold: () => void }
+type Actions = { onOpen: () => void; onDashboard: () => void; onUnfold: () => void }
 
 export function view($: Engine, e: RenderEvent, mode: Mode, snap: Snapshot | null, now: number, act: Actions) {
   const { Box, Text, Button } = $.ui.resolve(e)
@@ -13,17 +13,22 @@ export function view($: Engine, e: RenderEvent, mode: Mode, snap: Snapshot | nul
   if (mode === 'fold') {
     return (
       <Box gap="sm">
-        <Button key="unfold" label="ACP ▸" onPress={act.onUnfold} />
+        <Button key="unfold" label="Krafterlabs ▸" onPress={act.onUnfold} />
       </Box>
     )
   }
 
-  const open = <Button key="tui" label="ACP TUI" onPress={act.onOpen} />
+  const open = (
+    <Box gap="sm">
+      <Button key="dashboard" label="Dashboard ↗" onPress={act.onDashboard} />
+      <Button key="tui" label="ACP TUI" onPress={act.onOpen} />
+    </Box>
+  )
 
   if (snap === null) {
     return (
       <Box gap="md">
-        <Text dimColor>ACP …</Text>
+        <Text dimColor>Krafterlabs …</Text>
         <Box flexGrow={1} />
         {open}
       </Box>

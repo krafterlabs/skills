@@ -22,9 +22,9 @@ them by hand.
 | Plugin | What it is | Host |
 |---|---|---|
 | `starter-plugin` | Template with an evaluated example skill | Claude Code, Cursor |
-| `acp-band` | A band above the Claude Code prompt that shows ACP agents and quota (moved from the ACP repo) | Claude Code |
+| `krafterlabs-band` | A band above the Claude Code prompt that shows ACP agents and quota (moved from the ACP repo) | Claude Code |
 
-Install one: `claude plugin marketplace add krafterlabs/skills`, then `claude plugin install <plugin>@skills`.
+Install one: `claude plugin marketplace add krafterlabs/skills`, then `claude plugin install <plugin>@krafterlabs`.
 
 ## Add a skill
 
@@ -50,3 +50,7 @@ plugin locally for Claude Code and Cursor.
 passing `ci-ok` check. Rules for humans and AI agents are in
 [AGENTS.md](AGENTS.md). How AI work is routed between Claude, Gemini and grok is
 in [ADR 0001](docs/adr/0001-acp-provider-routing.md).
+
+## Publishing
+
+This repo is the Krafterlabs marketplace (`.claude-plugin/marketplace.json`, name `krafterlabs`). Merging to `master` makes changes available to anyone who ran `claude plugin marketplace add krafterlabs/skills`; they pick them up with `claude plugin update`. To cut a release, bump `version` in each changed `plugins/<plugin>/plugin.json`, run `python3 tools/sync-manifests.py`, merge, then push a matching tag (`git tag v0.2.0 && git push origin v0.2.0`); `release.yml` validates and creates the GitHub release. Listing in Anthropic's official directory is a manual submission form and cannot be done from CI.
