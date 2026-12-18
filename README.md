@@ -1,27 +1,39 @@
-# Krafterlabs skills
+<div align="center">
 
-The Krafterlabs plugin marketplace for [Claude Code](https://claude.com/claude-code), plus the monorepo that authors, tests and publishes the plugins in it. Skills follow the open [Agent Skills](https://agentskills.io) standard.
+# Krafterlabs plugins
 
-## Install
+**A Claude Code plugin marketplace for the Krafterlabs toolchain, and the monorepo that builds it.**
 
-Add the marketplace once, then install any plugin from it:
+[![ci](https://github.com/krafterlabs/skills/actions/workflows/ci.yml/badge.svg)](https://github.com/krafterlabs/skills/actions/workflows/ci.yml)
+[![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/krafterlabs/skills/blob/master/plugins/krafterlabs-core/plugin.json)
+[![agent skills](https://img.shields.io/badge/Agent%20Skills-open%20standard-8A2BE2.svg)](https://agentskills.io)
 
+[Quick start](#quick-start) · [Plugins](#plugins) · [Add the marketplace](#add-the-marketplace) · [Contribute](#add-a-skill-or-a-plugin) · [Releases](#ci-and-releases)
+
+</div>
+
+---
+
+## Quick start
+
+Two commands, in any terminal where Claude Code is installed:
+
+```bash
+claude plugin marketplace add krafterlabs/skills     # 1. add the marketplace
+claude plugin install krafterlabs-core@krafterlabs   # 2. install a plugin from it
 ```
-claude plugin marketplace add krafterlabs/skills
-claude plugin install krafterlabs-core@krafterlabs
-```
 
-Update with `claude plugin update krafterlabs-core@krafterlabs`. A plugin is always named `<plugin>@krafterlabs`, where the part after the `@` is the marketplace.
+Restart Claude Code and the Krafterlabs band appears above your prompt. A plugin is always named `<plugin>@<marketplace>`; here the marketplace is `krafterlabs`, the name of this repository's catalogue, and the repository itself is `krafterlabs/skills`.
 
 ## Plugins
 
-| Plugin | What it does | Host |
+| Plugin | What you get | Install |
 |---|---|---|
-| `krafterlabs-core` | The Krafterlabs band above the Claude Code prompt: running ACP agents, the two providers nearest their quota ceiling, a Dashboard link and an ACP TUI button | Claude Code |
+| **`krafterlabs-core`** | The Krafterlabs band above the prompt: running ACP agents, the two providers nearest their quota ceiling, a Dashboard link and an ACP TUI button | `claude plugin install krafterlabs-core@krafterlabs` |
 
 ### krafterlabs-core
 
-The band needs the [`acp`](https://github.com/krafterlabs) binary on your `PATH`. It is on by default and polls every five seconds.
+> Needs the [`acp`](https://github.com/krafterlabs) binary on your `PATH`. On by default; polls every five seconds.
 
 | Command | Effect |
 |---|---|
@@ -29,7 +41,57 @@ The band needs the [`acp`](https://github.com/krafterlabs) binary on your `PATH`
 | `/krafterlabs-core:band on` | Show the band |
 | `/krafterlabs-core:band off` | Hide the band and stop polling; the choice is remembered |
 
-The **Dashboard ↗** button opens `http://localhost:6900`, where the ACP dashboard is expected to be running. The **ACP TUI** button, and `/acp`, open the ACP terminal UI. The plugin's own [README](plugins/krafterlabs-core/README.md) has the details.
+The **Dashboard ↗** button opens `http://localhost:6900`, where the ACP dashboard is expected to be running. The **ACP TUI** button, and `/acp`, open the ACP terminal UI. More detail is in the plugin's [README](plugins/krafterlabs-core/README.md).
+
+## Add the marketplace
+
+You add the marketplace once per machine (or once per project, for a team). After that, every plugin in it can be installed by name.
+
+### Option 1: from a terminal
+
+```bash
+claude plugin marketplace add krafterlabs/skills
+claude plugin marketplace list                        # confirm "krafterlabs" is listed
+claude plugin install krafterlabs-core@krafterlabs
+```
+
+`krafterlabs/skills` is the GitHub `owner/repo`. A full URL (`https://github.com/krafterlabs/skills.git`) or a local clone path works too.
+
+### Option 2: from inside Claude Code
+
+Type `/plugin`, open **Marketplaces**, choose **Add marketplace**, and enter `krafterlabs/skills`. Then open the **Discover** tab, search for `krafterlabs-core`, and install it. The Plugins screen only searches marketplaces you have added, so an empty result for `krafterlabs` means this step has not been done yet.
+
+### Option 3: for a whole team
+
+Declare the marketplace in the project so that everyone who opens it gets the same plugins:
+
+```bash
+claude plugin marketplace add krafterlabs/skills --scope project
+claude plugin install krafterlabs-core@krafterlabs --scope project
+```
+
+This writes to the project's `.claude/settings.json`, which you commit. `--scope user` (the default) keeps it to you, and `--scope local` keeps it to you in this project only.
+
+### Update and remove
+
+```bash
+claude plugin marketplace update krafterlabs          # pull the latest catalogue
+claude plugin update krafterlabs-core@krafterlabs     # upgrade the plugin
+claude plugin uninstall krafterlabs-core@krafterlabs
+claude plugin marketplace remove krafterlabs
+```
+
+<details>
+<summary><b>Troubleshooting: "no results" or "plugin not found"</b></summary>
+
+- **The marketplace is not added.** Search only covers added marketplaces. Run `claude plugin marketplace list`; if `krafterlabs` is missing, add it as above.
+- **The catalogue is stale.** Run `claude plugin marketplace update krafterlabs`, then restart Claude Code.
+- **You added it under an old name.** Before the rename the marketplace was called `skills`. Run `claude plugin marketplace remove skills`, then add it again.
+- **Wrong spelling.** The marketplace and plugin names contain an `s`: `krafterlabs`, not `krafterlab`.
+- **Looking in the wrong place.** This is a Claude Code marketplace. It does not appear on claude.ai or in Anthropic's official plugin directory, which takes submissions separately.
+- **The band shows "ACP offline".** Plugin installed fine; the `acp` binary is not on your `PATH`.
+
+</details>
 
 ## Repository layout
 
