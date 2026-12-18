@@ -24,6 +24,14 @@ for (const surface of ['terminal', 'desktop'] as const) {
     await ui.unmount()
   })
 
+  test(`${surface}: band with no argument turns it on`, async ($, on) => {
+    stubs(on)
+    const out = await $.command.run({ command: 'band', args: '' })
+    expect(JSON.stringify(out)).toContain('Krafterlabs band: on')
+    await $.command.run({ command: 'band', args: 'off' })
+    await new Promise(r => setTimeout(r, 50))
+  })
+
   test(`${surface}: refresh answers while on`, async ($, on) => {
     stubs(on)
     await $.session.start({ source: 'startup', cwd: '/tmp' } as never)

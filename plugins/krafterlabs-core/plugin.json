@@ -20,7 +20,7 @@
     "enabled": {
       "type": "boolean",
       "title": "Show the Krafterlabs band",
-      "description": "Show the band above the prompt. On by default; /krafterlabs-core:band on|off|fold overrides it and is remembered.",
+      "description": "Show the band above the prompt. On by default; /krafterlabs-core:band [on|off] overrides it and is remembered.",
       "default": true
     }
   }

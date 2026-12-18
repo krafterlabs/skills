@@ -24,7 +24,7 @@ them by hand.
 | `starter-plugin` | Template with an evaluated example skill | Claude Code, Cursor |
 | `krafterlabs-core` | A band above the Claude Code prompt that shows ACP agents and quota (moved from the ACP repo) | Claude Code |
 
-Install one: `claude plugin marketplace add krafterlabs/skills`, then `claude plugin install <plugin>@krafterlabs` (for example `krafterlabs-core@krafterlabs`, then `/krafterlabs-core:band on|off|fold`, `/krafterlabs-core:refresh`).
+Install one: `claude plugin marketplace add krafterlabs/skills`, then `claude plugin install <plugin>@krafterlabs` (for example `krafterlabs-core@krafterlabs`, then `/krafterlabs-core:band [on|off]`, `/krafterlabs-core:refresh`).
 
 ## Add a skill
 
