@@ -23,7 +23,7 @@ Restart Claude Code. The [main README](../../README.md#add-the-marketplace) expl
 |---|---|---|
 | Left | Running agents: top-level `claude` processes (a `claude` whose parent is another `claude` is not counted) | `ps`, falling back to `acp state --json` |
 | Middle | The two providers nearest their `quota_ceiling_pct`, marked `△` near and `▲` at the ceiling; dimmed with `~` when the data is over a minute old | `acp quota status --json` |
-| Right | **Dashboard ↗** opens `http://localhost:6900` (start the dashboard separately; the band only opens the link). **ACP TUI** runs `acp tui` with the terminal handed over | `xdg-open` or `open`; `acp tui` |
+| Right | **Dashboard ↗** runs `acp dashboard --ensure --open`: it starts the dashboard if it is not running and opens it with its token (needs acp 0.15 or newer; with an older acp it opens `http://localhost:6900` and shows a hint). **ACP TUI** runs `acp tui` with the terminal handed over | `acp dashboard`, `xdg-open` or `open`; `acp tui` |
 
 ## Commands
 

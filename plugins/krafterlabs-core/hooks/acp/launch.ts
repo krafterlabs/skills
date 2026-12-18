@@ -1,6 +1,6 @@
 import type { Engine } from 'claude-code'
 
-import { acpArgv, macTerminalArgv, TUI_COMMAND, tmuxArgv } from './argv'
+import { acpArgv, dashboardArgv, macTerminalArgv, TUI_COMMAND, tmuxArgv } from './argv'
 
 async function inTmux($: Engine): Promise<boolean> {
   try {
@@ -46,12 +46,20 @@ export const DASHBOARD_URL = 'http://localhost:6900'
 const openers = (url: string): string[][] => [['xdg-open', url], ['open', url]]
 
 export async function openDashboard($: Engine): Promise<void> {
+  try {
+    if ((await $.process.run(dashboardArgv(), { timeoutMs: 8000 })).exitCode === 0) return
+  } catch {
+    // an older acp has no --ensure; fall back to opening the address
+  }
   for (const argv of openers(DASHBOARD_URL)) {
     try {
-      if ((await $.process.run(argv, { timeoutMs: 3000 })).exitCode === 0) return
+      if ((await $.process.run(argv, { timeoutMs: 3000 })).exitCode === 0) {
+        $.ui.toast('Start the dashboard with: acp dashboard --open (update acp to start it from here)')
+        return
+      }
     } catch {
       // try the next opener
     }
   }
-  $.ui.toast(`ACP dashboard: ${DASHBOARD_URL}`)
+  $.ui.toast(`Run in a terminal: acp dashboard --open (${DASHBOARD_URL})`)
 }
