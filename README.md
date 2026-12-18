@@ -22,9 +22,9 @@ them by hand.
 | Plugin | What it is | Host |
 |---|---|---|
 | `starter-plugin` | Template with an evaluated example skill | Claude Code, Cursor |
-| `krafterlabs-band` | A band above the Claude Code prompt that shows ACP agents and quota (moved from the ACP repo) | Claude Code |
+| `krafterlabs-core` | A band above the Claude Code prompt that shows ACP agents and quota (moved from the ACP repo) | Claude Code |
 
-Install one: `claude plugin marketplace add krafterlabs/skills`, then `claude plugin install <plugin>@krafterlabs`.
+Install one: `claude plugin marketplace add krafterlabs/skills`, then `claude plugin install <plugin>@krafterlabs` (for example `krafterlabs-core@krafterlabs`, then `/krafterlabs-core:band on|off|fold`).
 
 ## Add a skill
 
