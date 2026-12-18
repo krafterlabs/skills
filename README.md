@@ -72,6 +72,10 @@ claude plugin install krafterlabs-core@krafterlabs --scope project
 
 This writes to the project's `.claude/settings.json`, which you commit. `--scope user` (the default) keeps it to you, and `--scope local` keeps it to you in this project only.
 
+### Get updates automatically
+
+Auto-update is a setting on your own Claude Code, per marketplace; a publisher cannot switch it on for you. Open `/plugin`, go to **Marketplaces**, select `krafterlabs` and enable **auto-update**. Claude Code then refreshes the catalogue and upgrades installed plugins when a new version is released, and asks you to run `/reload-plugins` to apply it. Without it, use the commands below.
+
 ### Update and remove
 
 ```bash
@@ -140,13 +144,9 @@ The Python tools use only the standard library. `tools/install-local.sh <plugin>
 
 Pull requests run `ci.yml`: Python checks on 3.10 and 3.13, and the plugin job (Claude Code CLI pinned and cached) whenever plugins, tools or workflows changed. The `ci-ok` job summarises them and is the single required check on `master`, which also needs one approval; the `approve` job supplies it for same-repo pull requests once `ci-ok` passes. Concurrent pushes cancel earlier runs, and Dependabot keeps the actions up to date.
 
-Merging to `master` publishes a change to everyone who added the marketplace. To cut a release, bump `version` in the plugin's `plugin.json`, run `python3 tools/sync-manifests.py`, merge, then push a per-plugin tag:
+Releases are automatic. To ship a change to a plugin, bump `version` in its `plugin.json`, run `python3 tools/sync-manifests.py` and merge. On every push to `master`, `release.yml` repeats the validator, the manifest check and the Python tests, then tags `<plugin>-v<version>` and publishes a GitHub release for any version that has no tag yet. Nobody pushes tags by hand. CI fails a pull request that changes a plugin's shipped files (not docs or tests) without raising its version, because Claude Code detects updates by that version.
 
-```
-git tag krafterlabs-core-v0.2.0 && git push origin krafterlabs-core-v0.2.0
-```
-
-`release.yml` re-runs the checks, confirms the tag matches that plugin's version, and creates the GitHub release. Listing in Anthropic's official directory is a manual submission and is not part of CI.
+Listing in Anthropic's official directory is a manual submission and is not part of CI.
 
 ## Contributing
 

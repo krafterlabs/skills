@@ -31,8 +31,10 @@ Claude Code, Cursor (Grok Build) and OpenAI. These rules are non-negotiable.
   marketplace entry by `tools/sync-manifests.py`.
 - A plugin `commands/*.md` file needs YAML frontmatter with a `description`.
   Commands show as `/<plugin>:<command>`.
-- Bump `version` when a plugin changes and push a `<plugin>-vX.Y.Z` tag to
-  release it (`release.yml` fails if the tag and that plugin's version differ).
+- Bump `version` when a plugin changes and merge it. `release.yml` then tags
+  `<plugin>-vX.Y.Z` and publishes the GitHub release automatically; never push
+  release tags by hand. CI fails a PR that changes a plugin's shipped files
+  without raising its version.
 
 ## Progressive disclosure
 - Keep `SKILL.md` under 500 lines.

@@ -99,10 +99,21 @@ class Workflows(unittest.TestCase):
     def test_ci_runs_the_python_suite(self):
         self.assertIn("unittest discover", self.text("ci.yml"))
 
-    def test_release_is_tag_driven_and_checks_version(self):
+    def test_release_runs_on_master_pushes_and_uses_the_tool(self):
         rel = self.text("release.yml")
-        self.assertIn("tags:", rel)
-        self.assertIn("plugin.json", rel)
+        self.assertIn("branches: [master]", rel)
+        self.assertIn("tools/release.py pending", rel)
+        self.assertIn("contents: write", rel)
+        self.assertIn("cancel-in-progress: false", rel)
+
+    def test_release_runs_the_gates_before_publishing(self):
+        rel = self.text("release.yml")
+        self.assertLess(rel.index("validate.py"), rel.index("gh release create"))
+        self.assertLess(rel.index("unittest"), rel.index("gh release create"))
+
+    def test_ci_enforces_version_bumps_on_pull_requests(self):
+        ci = self.text("ci.yml")
+        self.assertIn("release.py check-bump", ci)
 
     def test_dependabot_covers_actions(self):
         self.assertIn("github-actions", (REPO / ".github" / "dependabot.yml").read_text())
