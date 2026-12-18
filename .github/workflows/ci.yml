@@ -31,7 +31,7 @@ jobs:
       - name: Run plugin tests
         run: |
           for p in plugins/*/; do
-            [ -d "$p/hooks" ] && claude plugin test "$p"
+            if [ -d "$p/hooks" ]; then claude plugin test "$p"; fi
           done
 
   # Single required check for the master ruleset.
