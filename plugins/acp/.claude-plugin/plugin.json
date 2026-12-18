@@ -1,0 +1,18 @@
+{
+  "name": "acp",
+  "version": "0.1.0",
+  "description": "The ACP driver skill for Claude Code: take part in ACP (agent control plane) work as a driver or orchestrator, with the acp commands, exit codes and rules. Installed by acp setup -g.",
+  "author": {
+    "name": "0xStackRover"
+  },
+  "license": "MIT",
+  "homepage": "https://github.com/krafterlabs/agent-control-plane",
+  "repository": "https://github.com/krafterlabs/skills",
+  "keywords": [
+    "acp",
+    "agents",
+    "orchestration",
+    "claude-code"
+  ],
+  "skills": "./skills/"
+}
