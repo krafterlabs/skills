@@ -7,8 +7,8 @@ import { openDashboard, openTui } from './acp/launch'
 import { view } from './band/render'
 import { initialMode, isMode, saveMode } from './config'
 
-const mode = atom({ plugin: 'acp', key: 'mode' } as const, 'on' as Mode)
-const snapshot = atom({ plugin: 'acp', key: 'snapshot' } as const, null as Snapshot | null)
+const mode = atom({ plugin: 'krafterlabs-core', key: 'mode' } as const, 'on' as Mode)
+const snapshot = atom({ plugin: 'krafterlabs-core', key: 'snapshot' } as const, null as Snapshot | null)
 
 const POLL_MS = 5000
 
@@ -58,17 +58,24 @@ export const register: Register = (on, options) => {
   on('session.start', async ($, e, next) => {
     const start = await initialMode($, options as { enabled?: boolean })
     await update($, mode, () => start)
-    await $.command.register({ name: 'acp:band', description: 'Krafterlabs band: /acp:band on | off | fold' })
+    await $.command.register({ name: 'band', description: 'Krafterlabs band: on | off | fold' })
+    await $.command.register({ name: 'refresh', description: 'Refresh the Krafterlabs band now' })
     await $.command.register({ name: 'acp', description: 'Open the ACP TUI', isTerminalOnly: true })
     if (start !== 'off') startPolling($)
     return next(e)
   })
 
-  on('command.run', { command: 'acp:band' }, async ($, e) => {
+  on('command.run', { command: 'band' }, async ($, e) => {
     const arg = e.args.trim()
-    if (!isMode(arg)) return { text: 'Usage: /acp:band on | off | fold' }
+    if (!isMode(arg)) return { text: 'Usage: /krafterlabs-core:band on | off | fold' }
     await apply($, arg, true)
     return { text: `Krafterlabs band: ${arg}` }
+  })
+
+  on('command.run', { command: 'refresh' }, async $ => {
+    if ((await read($, mode)) === 'off') return { text: 'Krafterlabs band is off. Turn it on with band on.' }
+    await refresh($)
+    return { text: 'Krafterlabs band refreshed' }
   })
 
   on('command.run', { command: 'acp' }, async $ => {

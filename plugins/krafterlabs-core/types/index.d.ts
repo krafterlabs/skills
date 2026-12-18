@@ -5,6 +5,6 @@ export type Snapshot = { running: number; rows: Row[]; at: number; isOk: boolean
 
 declare module 'claude-code' {
   interface PluginState {
-    'acp': { mode: Mode; snapshot: Snapshot | null }
+    'krafterlabs-core': { mode: Mode; snapshot: Snapshot | null }
   }
 }
