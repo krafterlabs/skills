@@ -1,0 +1,10 @@
+---
+description: Rules for evals and CI tooling
+globs: **/evals.json, tools/**
+alwaysApply: false
+---
+
+- `evals.json` needs >= 5 positive trigger cases, >= 3 negative (do-not-trigger) cases, and >= 2 output quality assertions. Schema is in `AGENTS.md`.
+- `tools/*.py` are Python 3, standard library only.
+- `tools/validate.py` must pass and `tools/sync-manifests.py --check` must report no drift; CI enforces both on every PR.
+- Never weaken a validator check to make a skill pass; fix the skill.

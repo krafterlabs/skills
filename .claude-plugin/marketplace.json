@@ -1,0 +1,14 @@
+{
+  "name": "skills",
+  "owner": {
+    "name": "0xStackRover"
+  },
+  "plugins": [
+    {
+      "name": "starter-plugin",
+      "source": "./plugins/starter-plugin",
+      "description": "Starter plugin demonstrating the canonical layout, manifest and a fully-evaluated example skill.",
+      "version": "0.1.0"
+    }
+  ]
+}
