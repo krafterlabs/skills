@@ -32,13 +32,6 @@ for (const surface of ['terminal', 'desktop'] as const) {
     await new Promise(r => setTimeout(r, 50))
   })
 
-  test(`${surface}: refresh answers while on`, async ($, on) => {
-    stubs(on)
-    await $.session.start({ source: 'startup', cwd: '/tmp' } as never)
-    const out = await $.command.run({ command: 'refresh', args: '' })
-    expect(JSON.stringify(out)).toContain('refreshed')
-  })
-
   test(`${surface}: disabled draws nothing`, { options: { enabled: false } }, async ($, on) => {
     stubs(on)
     await $.session.start({ source: 'startup', cwd: '/tmp' } as never)

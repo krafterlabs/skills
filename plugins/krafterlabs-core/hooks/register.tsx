@@ -59,7 +59,6 @@ export const register: Register = (on, options) => {
     const start = await initialMode($, options as { enabled?: boolean })
     await update($, mode, () => start)
     await $.command.register({ name: 'band', description: 'Krafterlabs band: on (default) | off', argumentHint: '[on | off]' })
-    await $.command.register({ name: 'refresh', description: 'Refresh the Krafterlabs band now' })
     await $.command.register({ name: 'acp', description: 'Open the ACP TUI', isTerminalOnly: true })
     if (start !== 'off') startPolling($)
     return next(e)
@@ -70,12 +69,6 @@ export const register: Register = (on, options) => {
     if (!isMode(arg)) return { text: 'Usage: /krafterlabs-core:band [on | off] (on is the default)' }
     await apply($, arg, true)
     return { text: `Krafterlabs band: ${arg}` }
-  })
-
-  on('command.run', { command: 'refresh' }, async $ => {
-    if ((await read($, mode)) === 'off') return { text: 'Krafterlabs band is off. Turn it on with band on.' }
-    await refresh($)
-    return { text: 'Krafterlabs band refreshed' }
   })
 
   on('command.run', { command: 'acp' }, async $ => {
