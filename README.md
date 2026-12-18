@@ -7,7 +7,7 @@ Monorepo for authoring, testing, reviewing and publishing
 ## Layout
 
 ```
-plugins/<plugin>/plugin.json          canonical manifest (edit this)
+plugins/<plugin>/plugin.json          canonical manifest (edit this; optional `platforms` limits which hosts get a manifest)
 plugins/<plugin>/skills/<skill>/      SKILL.md, evals.json, references/, scripts/, assets/
 templates/starter-plugin/             copy this to start a new plugin
 tools/                                validate.py, sync-manifests.py, install-local.sh
@@ -16,6 +16,15 @@ docs/adr/                             architecture decision records
 
 `.claude-plugin/` and `.cursor-plugin/` manifests are generated. Never edit
 them by hand.
+
+## Plugins
+
+| Plugin | What it is | Host |
+|---|---|---|
+| `starter-plugin` | Template with an evaluated example skill | Claude Code, Cursor |
+| `acp-band` | A band above the Claude Code prompt that shows ACP agents and quota (moved from the ACP repo) | Claude Code |
+
+Install one: `claude plugin marketplace add krafterlabs/skills`, then `claude plugin install <plugin>@skills`.
 
 ## Add a skill
 

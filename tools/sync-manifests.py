@@ -19,27 +19,27 @@ def render(obj):
 
 def build():
     out = {}
-    entries = []
+    entries = {plat: [] for plat in PLATFORMS}
     for pj in sorted((ROOT / "plugins").glob("*/plugin.json")):
         pdir = pj.parent
         src = json.loads(pj.read_text())
+        wanted = src.get("platforms")
         for plat in PLATFORMS:
-            m = {k: v for k, v in src.items() if k != "extensions"}
-            if plat == ".claude-plugin":
-                # Claude Code: bundled paths resolve relative to the plugin root.
-                m.setdefault("skills", "./skills/")
-            else:
+            if wanted is not None and plat.strip(".").split("-")[0] not in wanted:
+                continue
+            m = {k: v for k, v in src.items() if k not in ("extensions", "platforms")}
+            if (pdir / "skills").is_dir():
                 m.setdefault("skills", "./skills/")
             out[pdir / plat / "plugin.json"] = render(m)
-        entries.append({
-            "name": src["name"],
-            "source": f"./plugins/{pdir.name}",
-            "description": src.get("description", ""),
-            "version": src.get("version", "0.0.0"),
-        })
+            entries[plat].append({
+                "name": src["name"],
+                "source": f"./plugins/{pdir.name}",
+                "description": src.get("description", ""),
+                "version": src.get("version", "0.0.0"),
+            })
     for plat in PLATFORMS:
         out[ROOT / plat / "marketplace.json"] = render(
-            {"name": MARKETPLACE_NAME, "owner": OWNER, "plugins": entries})
+            {"name": MARKETPLACE_NAME, "owner": OWNER, "plugins": entries[plat]})
     return out
 
 
