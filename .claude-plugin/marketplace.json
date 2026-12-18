@@ -6,6 +6,25 @@
   "description": "Krafterlabs plugins and skills for Claude Code and Cursor, including the Krafterlabs band for the ACP control plane.",
   "plugins": [
     {
+      "name": "acp",
+      "source": "./plugins/acp",
+      "description": "The ACP driver skill for Claude Code: take part in ACP (agent control plane) work as a driver or orchestrator, with the acp commands, exit codes and rules. Installed by acp setup -g.",
+      "version": "0.1.0",
+      "author": {
+        "name": "0xStackRover"
+      },
+      "license": "MIT",
+      "homepage": "https://github.com/krafterlabs/agent-control-plane",
+      "repository": "https://github.com/krafterlabs/skills",
+      "keywords": [
+        "acp",
+        "agents",
+        "orchestration",
+        "claude-code"
+      ],
+      "category": "productivity"
+    },
+    {
       "name": "krafterlabs-core",
       "source": "./plugins/krafterlabs-core",
       "description": "The Krafterlabs band above the prompt: running ACP agents, the two providers nearest their quota ceiling, a button that opens the ACP TUI, and a link to the ACP dashboard (localhost:6900).",
