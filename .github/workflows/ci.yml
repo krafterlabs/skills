@@ -21,6 +21,18 @@ jobs:
         run: python3 tools/validate.py
       - name: Check manifests are in sync
         run: python3 tools/sync-manifests.py --check
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install Claude Code
+        run: npm install -g @anthropic-ai/claude-code
+      - name: Validate marketplace with Claude Code
+        run: claude plugin validate .
+      - name: Run plugin tests
+        run: |
+          for p in plugins/*/; do
+            if [ -d "$p/hooks" ]; then claude plugin test "$p"; fi
+          done
 
   # Single required check for the master ruleset.
   ci-ok:

@@ -14,7 +14,7 @@ python3 "$root/tools/sync-manifests.py"
 # Claude Code: add this repo as a marketplace, then install from it.
 if command -v claude >/dev/null 2>&1; then
   claude plugin marketplace add "$root" || true
-  claude plugin install "$name@skills"
+  claude plugin install "$name@krafterlabs"
 else
   echo "claude CLI not found; skipping Claude Code. Try: claude --plugin-dir $plugin" >&2
 fi
