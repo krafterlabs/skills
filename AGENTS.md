@@ -57,10 +57,15 @@ Claude Code, Cursor (Grok Build) and OpenAI. These rules are non-negotiable.
 - Every skill has `evals.json` with >= 5 positive trigger cases, >= 3 negative
   (do-not-trigger) cases, and >= 2 output quality assertions.
 
+## Tests and rules
+- The Python suite in `tests/` (stdlib `unittest`) covers the tools and the repo. Run `python3 -m unittest discover -s tests -t . -v`; adding a rule, plugin or workflow needs a test.
+- Authoring rules exist twice, in `.claude/rules/*.md` and `.cursor/rules/*.mdc`, with identical prose bodies (a test enforces this). Edit both together.
+- `plugins/` ships only real plugins; `templates/starter-plugin` is the only scaffold.
+
 ## Verification gate
 - Before finishing any task that adds or modifies a skill, run
   `python3 tools/validate.py` and fix all errors. Also run
-  `python3 tools/sync-manifests.py --check`.
+  `python3 tools/sync-manifests.py --check` and the test suite (`tools/check.sh` does all three).
 
 ## evals.json schema
 ```json
