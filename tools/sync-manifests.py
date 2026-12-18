@@ -28,7 +28,7 @@ def build():
         for plat in PLATFORMS:
             if wanted is not None and plat.strip(".").split("-")[0] not in wanted:
                 continue
-            m = {k: v for k, v in src.items() if k not in ("extensions", "platforms")}
+            m = {k: v for k, v in src.items() if k not in ("extensions", "platforms", "category")}
             if (pdir / "skills").is_dir():
                 m.setdefault("skills", "./skills/")
             out[pdir / plat / "plugin.json"] = render(m)
@@ -37,6 +37,7 @@ def build():
                 "source": f"./plugins/{pdir.name}",
                 "description": src.get("description", ""),
                 "version": src.get("version", "0.0.0"),
+                **{k: src[k] for k in ("author", "license", "homepage", "repository", "keywords", "category") if k in src},
             })
     for plat in PLATFORMS:
         out[ROOT / plat / "marketplace.json"] = render(

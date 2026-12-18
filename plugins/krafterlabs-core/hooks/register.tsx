@@ -58,13 +58,12 @@ export const register: Register = (on, options) => {
   on('session.start', async ($, e, next) => {
     const start = await initialMode($, options as { enabled?: boolean })
     await update($, mode, () => start)
-    await $.command.register({ name: 'band', description: 'Krafterlabs band: on (default) | off', argumentHint: '[on | off]' })
     await $.command.register({ name: 'acp', description: 'Open the ACP TUI', isTerminalOnly: true })
     if (start !== 'off') startPolling($)
     return next(e)
   })
 
-  on('command.run', { command: 'band' }, async ($, e) => {
+  on('command.run', { command: 'krafterlabs-core:band' }, async ($, e) => {
     const arg = e.args.trim() || 'on'
     if (!isMode(arg)) return { text: 'Usage: /krafterlabs-core:band [on | off] (on is the default)' }
     await apply($, arg, true)

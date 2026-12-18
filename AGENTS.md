@@ -12,9 +12,27 @@ Claude Code, Cursor (Grok Build) and OpenAI. These rules are non-negotiable.
 - The `name` in `SKILL.md` frontmatter MUST equal its parent folder name.
 
 ## SKILL.md frontmatter
-- YAML frontmatter with `name` and `description`.
-- `description`: max 1,024 chars, NO `<` or `>`, and must state both what the
+- YAML frontmatter with `name`, `description`, `license` and a `metadata:` map
+  holding a semver `version` (`metadata:` / `  version: "0.1.0"`). Bump
+  `metadata.version` whenever the skill changes.
+- `description`: 40-1,024 chars, NO `<` or `>`, and must state both what the
   skill does and explicit trigger conditions ("Use when ...").
+
+## SKILL.md body
+- A top-level `# Title`, then these `##` sections: `When to use`, `Steps`,
+  `Output`. Add more sections as needed.
+- Hard cap of 500 lines (see Progressive disclosure).
+
+## Plugin metadata (`plugins/<name>/plugin.json`)
+- Required: `name` (= folder), `version` (semver), `description` (max 300
+  chars), `author.name`, `license`, `homepage`, `repository`, `category` and a
+  non-empty `keywords` list. Keywords become marketplace tags; author,
+  license, homepage, repository, keywords and category are copied into the
+  marketplace entry by `tools/sync-manifests.py`.
+- A plugin `commands/*.md` file needs YAML frontmatter with a `description`.
+  Commands show as `/<plugin>:<command>`.
+- Bump `version` when a plugin changes and push a `<plugin>-vX.Y.Z` tag to
+  release it (`release.yml` fails if the tag and that plugin's version differ).
 
 ## Progressive disclosure
 - Keep `SKILL.md` under 500 lines.

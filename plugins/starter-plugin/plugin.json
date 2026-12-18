@@ -4,6 +4,9 @@
   "description": "Starter plugin demonstrating the canonical layout, manifest and a fully-evaluated example skill.",
   "author": { "name": "0xStackRover" },
   "license": "MIT",
+  "category": "development",
+  "homepage": "https://github.com/krafterlabs/skills",
+  "repository": "https://github.com/krafterlabs/skills",
   "keywords": ["starter", "template"],
   "skills": "./skills/",
   "extensions": {

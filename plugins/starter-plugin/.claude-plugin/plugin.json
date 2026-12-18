@@ -6,6 +6,8 @@
     "name": "0xStackRover"
   },
   "license": "MIT",
+  "homepage": "https://github.com/krafterlabs/skills",
+  "repository": "https://github.com/krafterlabs/skills",
   "keywords": [
     "starter",
     "template"
