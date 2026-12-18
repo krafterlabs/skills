@@ -1,0 +1,19 @@
+{
+  "skill": "example-skill",
+  "trigger_cases": [
+    {"prompt": "Show me a hello-world skill example", "should_trigger": true},
+    {"prompt": "How are skills structured in this repo?", "should_trigger": true},
+    {"prompt": "Run the example greeting script for Ada", "should_trigger": true},
+    {"prompt": "Give me an example skill with references and scripts", "should_trigger": true},
+    {"prompt": "I want a sample skill layout to copy", "should_trigger": true}
+  ],
+  "negative_cases": [
+    {"prompt": "Refactor my React component", "should_trigger": false},
+    {"prompt": "What's the weather in Paris?", "should_trigger": false},
+    {"prompt": "Write a SQL query to count users", "should_trigger": false}
+  ],
+  "quality_assertions": [
+    {"prompt": "Run the example greeting for Ada", "assertion": "Output contains 'Hello, Ada!'"},
+    {"prompt": "Explain the skill layout", "assertion": "Mentions references/, scripts/ and evals.json"}
+  ]
+}
