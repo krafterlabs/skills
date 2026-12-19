@@ -13,3 +13,5 @@ export const macTerminalArgv = (): string[] => [
   '-e',
   `tell application "Terminal" to do script "${TUI_COMMAND}"`,
 ]
+
+export const dashboardArgv = (): string[] => acpArgv(['dashboard', '--ensure', '--open'])

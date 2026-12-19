@@ -1,6 +1,6 @@
 import { expect, test } from 'claude-code/testing'
 
-import { acpArgv, macTerminalArgv, tmuxArgv } from './acp/argv'
+import { acpArgv, dashboardArgv, macTerminalArgv, tmuxArgv } from './acp/argv'
 import { countClaude, countRunning, ceilings, readings } from './acp/parse'
 import { isStale, levelOf, nearest } from './band/severity'
 
@@ -85,4 +85,9 @@ test('acp runs with ~/.local/bin on PATH and its args passed as words', () => {
   expect(argv.slice(3)).toEqual(['acp', 'state', '--json'])
   expect(tmuxArgv().at(-1)).toContain('exec acp tui')
   expect(macTerminalArgv()[0]).toBe('osascript')
+})
+
+test('the dashboard button asks acp to start the dashboard and open it', () => {
+  expect(dashboardArgv()).toEqual([...acpArgv(['dashboard', '--ensure', '--open'])])
+  expect(dashboardArgv().at(-3)).toBe('dashboard')
 })
