@@ -101,6 +101,8 @@ Manual only. Ask the skill to `refresh`: it edits references with dated entries,
 
 - **0.1.1 to 0.2.0** (2026-12-20, issue 14): the hard gate before scaffolding (questions and a chosen direction, even with a concept file) and a verify step at 700, 1100 and 1440 px; layouts rules for bento, sidebar, command palette, run map and persisted preferences; one recommended library set and conventions; a `console` surface with an app-shell sample; advisory layout checks and a stale-prose warning in `validate.py`, plus `measure/overflow.py` for a local headless overflow check; `palette.py --theme` for base palettes and named themes with offline font stacks; `PROMPT.md` in every pack and an on-request `ship.py` archive. Packs now have seven files. The overflow tool was tested with a fake browser only; no real browser was available when it was written.
 
+- **0.2.3** (2026-12-20): verified the console sample and `measure/overflow.py` in a real headless Chromium: no horizontal overflow at 700, 1100 and 1440 px in both themes, palette, inspector, confirm, Undo, filter and persisted sidebar all work. The run found one bug, now fixed: the Undo toast was visible from page load because `display: flex` overrode the `hidden` attribute.
+
 ## Sources
 
 DESIGN.md format: google-labs-code/design.md (alpha). Tokens: W3C Design Tokens Community Group format. Craft principles are restated from Anthropic's `frontend-design` skill.

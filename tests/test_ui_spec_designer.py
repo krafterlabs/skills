@@ -77,6 +77,10 @@ class LayoutChecks(unittest.TestCase):
         out = run("validate.py", str(tmp / "design" / "demo")).stdout
         self.assertRegex(out, r"WARN\s+preview.html: fixed pixel widths")
 
+    def test_hidden_toast_is_not_overridden_by_display(self):
+        # `.toast { display: flex }` beats the hidden attribute unless a [hidden] rule restores it.
+        self.assertIn(".toast[hidden] { display: none; }", self.shell)
+
     def test_prose_that_never_names_a_view_is_flagged(self):
         prose = "".join((SKILL / "assets" / n).read_text(encoding="utf-8") for n in ("DESIGN.md", "DESIGN-SYSTEM.md", "UX-SPEC.md"))
         self.assertEqual(self.v.unnamed_views((SKILL / "assets" / "preview.html").read_text(encoding="utf-8"), prose), [])
