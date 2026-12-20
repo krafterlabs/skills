@@ -48,6 +48,8 @@ def main(argv):
     dest.mkdir(parents=True, exist_ok=True)
     for f in FILES:
         shutil.copy2(ASSETS / f, dest / f)
+    if args.surface == "console":  # an app shell, not the top-bar bento sample
+        shutil.copy2(ASSETS / "preview-app-shell.html", dest / "preview.html")
     tp = dest / "tokens.json"
     tp.write_text(tp.read_text(encoding="utf-8").replace('"surface": "dashboard"', f'"surface": "{args.surface}"', 1), encoding="utf-8")
     print(f"created {dest.relative_to(root)} with {len(FILES)} sample files; replace every sample value, then run validate.py")
