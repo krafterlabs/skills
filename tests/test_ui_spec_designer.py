@@ -1,0 +1,258 @@
+"""Tests of the ui-spec-designer skill scripts (krafterlabs-design plugin). Stdlib only, offline."""
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+from tests.helpers import REPO
+
+SKILL = REPO / "plugins" / "krafterlabs-design" / "skills" / "ui-spec-designer"
+SCRIPTS = SKILL / "scripts"
+ENV = {**os.environ, "PYTHONDONTWRITEBYTECODE": "1"}
+
+
+def run(script, *args, cwd=None):
+    return subprocess.run([sys.executable, str(SCRIPTS / script), *args],
+                          capture_output=True, text=True, cwd=cwd, env=ENV)
+
+
+class Selftest(unittest.TestCase):
+    def test_validator_selftest_passes(self):
+        r = run("validate.py", "--selftest")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("SELFTEST PASS", r.stdout)
+
+
+class Scaffold(unittest.TestCase):
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.tmp, ignore_errors=True)
+
+    def test_creates_six_files_and_refuses_to_overwrite(self):
+        r = run("scaffold.py", "demo", cwd=self.tmp)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        names = sorted(p.name for p in (self.tmp / "design" / "demo").iterdir())
+        self.assertEqual(names, ["AGENT-BRIEF.md", "DESIGN-SYSTEM.md", "DESIGN.md", "UX-SPEC.md", "preview.html", "tokens.json"])
+        self.assertNotEqual(run("scaffold.py", "demo", cwd=self.tmp).returncode, 0)
+
+    def test_rejects_bad_slugs(self):
+        for slug in ("../evil", "Has Space", "UPPER", "-lead"):
+            self.assertNotEqual(run("scaffold.py", slug, cwd=self.tmp).returncode, 0, slug)
+        self.assertFalse((self.tmp.parent / "evil").exists())
+
+    def test_unedited_scaffold_fails_validation_on_sample_markers(self):
+        run("scaffold.py", "demo", cwd=self.tmp)
+        r = run("validate.py", str(self.tmp / "design" / "demo"))
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("sample marker", r.stdout)
+
+
+class SyncPreview(unittest.TestCase):
+    def test_shipped_sample_preview_is_in_sync(self):
+        r = run("sync_preview.py", str(SKILL / "assets"), "--check")
+        self.assertEqual(r.returncode, 0, r.stdout)
+
+    def test_generation_is_byte_for_byte_reproducible(self):
+        a = run("sync_preview.py", str(SKILL / "assets"), "--print").stdout
+        b = run("sync_preview.py", str(SKILL / "assets"), "--print").stdout
+        self.assertEqual(a, b)
+        self.assertIn("--color-text-primary", a)
+
+
+class AuditExisting(unittest.TestCase):
+    def test_reports_colours_and_findings(self):
+        tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, tmp, ignore_errors=True)
+        css = "".join(f".a{i}{{color:#{i:02x}{i:02x}{i:02x};padding:7px}}\n" for i in range(30))
+        (tmp / "app.css").write_text(css)
+        r = run("audit_existing.py", str(tmp), "--json")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        data = json.loads(r.stdout)
+        self.assertEqual(data["files_scanned"], 1)
+        self.assertGreater(data["colours_distinct"], 25)
+        self.assertIn("7px", data["spacing_off_4px_scale"])
+        self.assertTrue(any("hex colours" in f for f in data["findings"]))
+
+    def test_skips_dependency_folders(self):
+        tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, tmp, ignore_errors=True)
+        (tmp / "node_modules").mkdir()
+        (tmp / "node_modules" / "x.css").write_text("a{color:#123456}")
+        data = json.loads(run("audit_existing.py", str(tmp), "--json").stdout)
+        self.assertEqual(data["files_scanned"], 0)
+
+
+class Review(unittest.TestCase):
+    """Regression tests for findings from the independent review."""
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.tmp, ignore_errors=True)
+
+    def test_detect_new_and_refactor(self):
+        self.assertIn("mode: new", run("audit_existing.py", str(self.tmp), "--detect").stdout)
+        (self.tmp / "a.css").write_text("a{color:#fff}")
+        self.assertIn("mode: refactor", run("audit_existing.py", str(self.tmp), "--detect").stdout)
+
+    def test_detect_design_md_alone_means_refactor(self):
+        (self.tmp / "DESIGN.md").write_text("x")
+        self.assertIn("mode: refactor", run("audit_existing.py", str(self.tmp), "--detect").stdout)
+
+    def test_project_inside_a_folder_named_build_is_still_scanned(self):
+        proj = self.tmp / "build" / "node_modules_free" / "app"
+        proj.mkdir(parents=True)
+        (proj / "x.css").write_text("a{color:#123456}")
+        data = json.loads(run("audit_existing.py", str(proj), "--json").stdout)
+        self.assertEqual(data["files_scanned"], 1)
+
+    def test_leading_dot_durations_and_multiple_values(self):
+        (self.tmp / "m.css").write_text("a{transition: opacity .2s ease, transform .35s ease}")
+        data = json.loads(run("audit_existing.py", str(self.tmp), "--json").stdout)
+        names = {d for d, _ in data["durations"]}
+        self.assertEqual(names, {".2s", ".35s"})
+
+    def test_scaffold_rejects_out_escape_and_missing_value(self):
+        self.assertEqual(run("scaffold.py", "demo", "--out", "../escape", cwd=self.tmp).returncode, 2)
+        self.assertEqual(run("scaffold.py", "demo", "--out", cwd=self.tmp).returncode, 2)
+        self.assertFalse((self.tmp.parent / "escape").exists())
+
+    def test_shadow_layer_lists_and_inset_become_valid_css(self):
+        pack = self.tmp / "pack"
+        shutil.copytree(SKILL / "assets", pack)
+        tok = json.loads((pack / "tokens.json").read_text(encoding="utf-8"))
+        tok["shadow"]["sm"]["$value"] = [
+            {"color": "#00000019", "offsetX": "0px", "offsetY": "1px", "blur": "2px", "spread": "0px"},
+            {"color": "#00000010", "offsetX": "0px", "offsetY": "0px", "blur": "4px", "spread": "0px", "inset": True}]
+        (pack / "tokens.json").write_text(json.dumps(tok), encoding="utf-8")
+        out = run("sync_preview.py", str(pack), "--print").stdout
+        self.assertIn("--shadow-sm: 0px 1px 2px 0px #00000019, inset 0px 0px 4px 0px #00000010;", out)
+
+    def test_validator_reports_instead_of_crashing_on_non_object_tokens(self):
+        pack = self.tmp / "pack"
+        shutil.copytree(SKILL / "assets", pack)
+        (pack / "tokens.json").write_text("[1, 2]", encoding="utf-8")
+        r = run("validate.py", str(pack))
+        self.assertEqual(r.returncode, 1)
+        self.assertNotIn("Traceback", r.stderr)
+
+
+class OfflineGuarantee(unittest.TestCase):
+    def test_scripts_import_no_network_or_process_modules(self):
+        banned = re.compile(r"^\s*(?:import|from)\s+(urllib|socket|http|requests|ssl|ftplib|smtplib|subprocess)\b", re.M)
+        for py in SCRIPTS.glob("*.py"):
+            self.assertIsNone(banned.search(py.read_text()), py.name)
+
+    def test_sample_preview_has_no_external_urls(self):
+        html = (SKILL / "assets" / "preview.html").read_text().replace("http://www.w3.org/", "")
+        self.assertIsNone(re.search(r"https?://", html))
+
+
+class MeasureHarness(unittest.TestCase):
+    MEASURE = REPO / "plugins" / "krafterlabs-design" / "skills" / "ui-spec-designer" / "measure"
+
+    def test_briefs_and_prompts_are_complete(self):
+        import json
+        d = json.loads((self.MEASURE / "briefs.json").read_text(encoding="utf-8"))
+        self.assertGreaterEqual(len(d["briefs"]), 3)
+        for arm in ("with_skill", "without_skill"):
+            for tag in ("<SKILL_DIR>", "<OUT>", "<BRIEF>"):
+                self.assertIn(tag, d["prompts"][arm])
+
+    def test_grader_runs_on_the_sample_pack_and_has_no_absolute_paths(self):
+        src = (self.MEASURE / "grade.py").read_text(encoding="utf-8")
+        self.assertNotIn("/Users/", src)
+        r = subprocess.run([sys.executable, "-c",
+            "import sys, pathlib; sys.path.insert(0, %r); import grade; "
+            "R, n, c = grade.grade(%r); print(sum(R.values()), len(R), n)" % (
+                str(self.MEASURE), str(self.MEASURE.parent / "assets"))], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        passed, total, files = map(int, r.stdout.split())
+        self.assertEqual(total, 13)
+        self.assertEqual(files, 6)
+        self.assertGreaterEqual(passed, 11)
+
+
+class ScaffoldFlat(unittest.TestCase):
+    SCRIPT = REPO / "plugins" / "krafterlabs-design" / "skills" / "ui-spec-designer" / "scripts" / "scaffold.py"
+
+    def run_in(self, cwd, *args):
+        return subprocess.run([sys.executable, str(self.SCRIPT), *args], cwd=cwd, capture_output=True, text=True)
+
+    def test_flat_writes_directly_and_refuses_a_non_empty_folder(self):
+        with tempfile.TemporaryDirectory() as d:
+            r = self.run_in(d, "--flat", "--out", "pack")
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertEqual(len(list((Path(d) / "pack").iterdir())), 6)
+            self.assertEqual(self.run_in(d, "--flat", "--out", "pack").returncode, 1)
+
+    def test_flat_rejects_a_slug_and_missing_slug_is_an_error(self):
+        with tempfile.TemporaryDirectory() as d:
+            self.assertEqual(self.run_in(d, "x", "--flat", "--out", "p").returncode, 2)
+            self.assertEqual(self.run_in(d).returncode, 2)
+
+
+class SyncDesignAndContrast(unittest.TestCase):
+    SK = REPO / "plugins" / "krafterlabs-design" / "skills" / "ui-spec-designer"
+
+    def run_py(self, script, *args):
+        return subprocess.run([sys.executable, str(self.SK / "scripts" / script), *args], capture_output=True, text=True)
+
+    def test_sample_design_is_in_sync(self):
+        self.assertEqual(self.run_py("sync_design.py", str(self.SK / "assets"), "--check").returncode, 0)
+
+    def test_drift_is_detected_and_repaired(self):
+        with tempfile.TemporaryDirectory() as d:
+            pack = Path(d) / "p"
+            shutil.copytree(self.SK / "assets", pack)
+            dm = pack / "DESIGN.md"
+            dm.write_text(dm.read_text(encoding="utf-8").replace('bg-base: "#F7F7F5"', 'bg-base: "#000000"', 1), encoding="utf-8")
+            self.assertEqual(self.run_py("sync_design.py", str(pack), "--check").returncode, 1)
+            self.assertEqual(self.run_py("sync_design.py", str(pack)).returncode, 0)
+            self.assertEqual(self.run_py("sync_design.py", str(pack), "--check").returncode, 0)
+            self.assertIn("#F7F7F5", dm.read_text(encoding="utf-8"))
+
+    def test_contrast_pass_fail_and_bad_input(self):
+        self.assertEqual(self.run_py("contrast.py", "#1A1C1E", "#F7F7F5").returncode, 0)
+        self.assertEqual(self.run_py("contrast.py", "#777777", "#FFFFFF").returncode, 1)
+        self.assertEqual(self.run_py("contrast.py", "#777777", "#FFFFFF", "--min", "3").returncode, 0)
+        self.assertEqual(self.run_py("contrast.py", "red", "#FFFFFF").returncode, 2)
+
+
+class PaletteAndSurface(unittest.TestCase):
+    SK = REPO / "plugins" / "krafterlabs-design" / "skills" / "ui-spec-designer"
+
+    def run_py(self, script, *args, cwd=None):
+        return subprocess.run([sys.executable, str(self.SK / "scripts" / script), *args], cwd=cwd, capture_output=True, text=True)
+
+    def test_palette_is_deterministic_and_yields_a_valid_pack_for_any_accent(self):
+        for accent in ("#E4572E", "#FFD60A", "#000000", "#FFFFFF"):
+            with tempfile.TemporaryDirectory() as d:
+                pack = Path(d) / "p"
+                shutil.copytree(self.SK / "assets", pack)
+                self.assertEqual(self.run_py("palette.py", accent, "--write", str(pack)).returncode, 0)
+                self.assertEqual(self.run_py("sync_design.py", str(pack)).returncode, 0)
+                self.assertEqual(self.run_py("sync_preview.py", str(pack)).returncode, 0)
+                out = self.run_py("validate.py", str(pack)).stdout
+                other = [l for l in out.splitlines() if l.startswith("FAIL  ") and "sample marker" not in l]
+                self.assertEqual(other, [], accent)
+        self.assertEqual(self.run_py("palette.py", "#2F5BEA").stdout, self.run_py("palette.py", "#2F5BEA").stdout)
+
+    def test_palette_rejects_bad_input(self):
+        self.assertEqual(self.run_py("palette.py", "blue").returncode, 2)
+
+    def test_scaffold_records_the_surface(self):
+        with tempfile.TemporaryDirectory() as d:
+            r = self.run_py("scaffold.py", "t", "--surface", "tui", cwd=d)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertIn('"surface": "tui"', (Path(d) / "design" / "t" / "tokens.json").read_text(encoding="utf-8"))
+            self.assertIn("may omit", r.stdout)
+            self.assertEqual(self.run_py("scaffold.py", "u", "--surface", "fridge", cwd=d).returncode, 2)
+
+
+if __name__ == "__main__":
+    unittest.main()

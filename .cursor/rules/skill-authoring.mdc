@@ -1,6 +1,6 @@
 ---
 description: Rules for authoring SKILL.md files and their evals
-globs: plugins/*/skills/**,templates/**/skills/**
+globs: plugins/*/skills/**
 alwaysApply: false
 ---
 

@@ -42,6 +42,28 @@
         "agents"
       ],
       "category": "monitoring"
+    },
+    {
+      "name": "krafterlabs-design",
+      "source": "./plugins/krafterlabs-design",
+      "description": "Local-first UI/UX spec designer: grills you on what you are building, proposes design directions, then writes DESIGN.md, DTCG tokens, a UX spec, an agent brief and an offline preview. Also audits and systematises existing UIs.",
+      "version": "0.1.0",
+      "author": {
+        "name": "0xStackRover"
+      },
+      "license": "MIT",
+      "homepage": "https://github.com/krafterlabs/skills",
+      "repository": "https://github.com/krafterlabs/skills",
+      "keywords": [
+        "design",
+        "ui",
+        "ux",
+        "design-tokens",
+        "design-system",
+        "dtcg",
+        "claude-code"
+      ],
+      "category": "design"
     }
   ]
 }

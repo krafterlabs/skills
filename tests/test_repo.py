@@ -119,21 +119,5 @@ class Workflows(unittest.TestCase):
         self.assertIn("github-actions", (REPO / ".github" / "dependabot.yml").read_text())
 
 
-class ExampleScript(unittest.TestCase):
-    SCRIPT = REPO / "templates" / "starter-plugin" / "skills" / "example-skill" / "scripts" / "example.py"
-
-    def run_script(self, *args):
-        return subprocess.run([sys.executable, str(self.SCRIPT), *args], capture_output=True, text=True)
-
-    def test_default_greeting(self):
-        self.assertEqual(self.run_script().stdout.strip(), "Hello, world!")
-
-    def test_named_greeting(self):
-        self.assertEqual(self.run_script("--name", "Ada").stdout.strip(), "Hello, Ada!")
-
-    def test_unknown_flag_fails(self):
-        self.assertNotEqual(self.run_script("--bogus").returncode, 0)
-
-
 if __name__ == "__main__":
     unittest.main()

@@ -2,7 +2,6 @@
 description: Plugin manifest, marketplace metadata and versioning rules
 paths:
   - "plugins/*/plugin.json"
-  - "templates/**/plugin.json"
   - "plugins/*/commands/**"
   - "tools/sync-manifests.py"
 ---
