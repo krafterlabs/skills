@@ -6,7 +6,7 @@ model: sonnet
 user-invocable: true
 argument-hint: "[what to design or refactor] | refresh"
 metadata:
-  version: "0.1.0"
+  version: "0.1.1"
   author: krafterlabs
 ---
 
@@ -29,13 +29,14 @@ Resolve `scripts/` and `assets/` against the directory that contains this SKILL.
 Stay cheap: load this file and one surface playbook only; scripts do the deterministic work.
 
 1. **Mode.** Run `python3 scripts/audit_existing.py <dir> --detect` on the user's project; it prints `mode: new` or `mode: refactor`. In refactor mode run it once more with `--json`, use that summary, and read [refactor](references/refactor.md). If the result surprises you, ask in the first batch.
-2. **Grill the product, not the design.** Follow Phase A of [interview](references/interview.md): what is being built, for whom, the job, the success signal, constraints, what exists. Push back once on each vague answer. Skip what the project or the prompt already answers.
-3. **Propose directions.** Give 2-3 concepts, one recommended, each with a one-line idea, a small ASCII wireframe, the feel, a layout pattern from [layouts](references/layouts.md) and the main risk. Check them against [craft](references/craft.md) so they are choices for this subject, not defaults. The user picks, merges or redirects. In refactor mode, one option is "keep the identity, systematise it".
+2. **Grill the product, not the design.** Follow Phase A of [interview](references/interview.md): what is being built, for whom, the job, the success signal, constraints, what exists. Push back once on each vague answer. Skip what the project or the prompt already answers, but a supplied concept file or brief never skips this step or the next: it answers what exists, not what the user wants. Ask at least job, audience, reference products, density, which views matter, and what data and actions exist.
+3. **Propose directions.** Give 2-3 concepts, one recommended, each with a one-line idea, a small ASCII wireframe, the feel, a layout pattern from [layouts](references/layouts.md) and the main risk. Check them against [craft](references/craft.md) so they are choices for this subject, not defaults. The user picks, merges or redirects. Hard gate: do not scaffold until one direction is chosen, however rich the input. In refactor mode, one option is "keep the identity, systematise it".
 4. **Fill gaps only.** Phase C of [interview](references/interview.md), only for facts the chosen direction still needs.
 5. **Scaffold.** Run `python3 scripts/scaffold.py <slug> --surface <surface>` to create `design/<slug>/` from `assets/`, or `scaffold.py --flat --out <folder>` to fill an empty folder directly. It never overwrites. Replace every sample value in all six files. Read the one matching playbook in `references/surfaces/` (dashboard, web-app, mobile-screen, home-widget, tui, artifact, landing). Pick libraries from [libraries](references/libraries.md) as options, each with a light alternative.
 6. **Sync and validate.** After editing `tokens.json`, run `sync_design.py` (DESIGN.md colours and radii) and `sync_preview.py` (preview CSS variables) on the pack, then `validate.py`. Fix every FAIL; explain any WARN you keep.
-7. **Show.** Name the folder and say `preview.html` opens offline by double-click. If a browser pane exists, open it and check the console is clean.
-8. **Iterate.** Repeat step 6 after every edit; `tokens.json` is edited first.
+7. **Verify before showing.** Open `preview.html` at 700, 1100 and 1440 px in both themes (a browser pane, or a headless browser if one exists; otherwise say you could not). Fix horizontal overflow, fixed widths, clipped menus and console errors first. The validator cannot see these.
+8. **Show.** Name the folder and say `preview.html` opens offline by double-click. If a browser pane exists, open it and check the console is clean.
+9. **Iterate.** Repeat step 6 after every edit; `tokens.json` is edited first.
 
 ## Scripts: run them, never rewrite their work
 Paths are relative to this skill's directory; `<pack>` is `design/<slug>`.

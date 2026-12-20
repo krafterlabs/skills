@@ -1,6 +1,6 @@
 {
   "name": "krafterlabs-design",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Local-first UI/UX spec designer: grills you on what you are building, proposes design directions, then writes DESIGN.md, DTCG tokens, a UX spec, an agent brief and an offline preview. Also audits and systematises existing UIs.",
   "author": { "name": "0xStackRover" },
   "license": "MIT",
