@@ -45,7 +45,7 @@ UX_REQUIRED = ["Usage scene", "Top jobs", "Flows", "Screens and layout", "States
                "Interaction and motion", "Accessibility", "Content and voice", "Build notes"]
 SYSTEM_REQUIRED = ["File structure", "Variables", "Styles", "Layout grids", "Naming conventions",
                    "Components", "Patterns and widgets", "Screens", "Handoff"]
-PACK_FILES = ("DESIGN.md", "DESIGN-SYSTEM.md", "UX-SPEC.md", "AGENT-BRIEF.md", "tokens.json", "preview.html")
+PACK_FILES = ("PROMPT.md", "DESIGN.md", "DESIGN-SYSTEM.md", "UX-SPEC.md", "AGENT-BRIEF.md", "tokens.json", "preview.html")
 
 
 class Report:
@@ -388,11 +388,33 @@ def check_markdown(pack, rep):
         for needle in ("DESIGN.md", "DESIGN-SYSTEM.md", "tokens.json", "UX-SPEC.md", "preview.html"):
             if needle not in t:
                 rep.fail("AGENT-BRIEF.md", f"does not mention {needle}")
+    check_prompt(pack, rep)
     check_system(pack, rep)
-    for f in ("DESIGN.md", "DESIGN-SYSTEM.md", "UX-SPEC.md", "AGENT-BRIEF.md"):
+    for f in ("PROMPT.md", "DESIGN.md", "DESIGN-SYSTEM.md", "UX-SPEC.md", "AGENT-BRIEF.md"):
         fp = pack / f
         if fp.exists() and re.search(r"(?i:lorem ipsum)|\b(?:TODO|TBD)\b|\{\{.*?\}\}|\[\[.*?\]\]", fp.read_text(encoding="utf-8")):
             rep.fail(f, "contains placeholder text (lorem ipsum / TODO / TBD / {{ }})")
+
+
+def check_prompt(pack, rep):
+    """PROMPT.md is the entry point: it must exist, and every file it names must exist and every pack file must be named."""
+    pp = pack / "PROMPT.md"
+    if not pp.exists():
+        rep.fail("PROMPT.md", "missing (the single entry file an AI reads first)")
+        return
+    t = pp.read_text(encoding="utf-8")
+    named = set(re.findall(r"`([A-Za-z0-9_-]+\.(?:md|json|html))`", t))
+    for n in sorted(named - {"index.md"}):
+        if n in PACK_FILES or "/" in n:
+            continue
+        if not (pack / n).exists():
+            rep.fail("PROMPT.md", f"names {n}, which is not in the pack")
+    for n in PACK_FILES:
+        if n != "PROMPT.md" and n not in named:
+            rep.fail("PROMPT.md", f"does not name {n} in the read order")
+    for needle in ("Target stack", "Definition of done", "AGENT-BRIEF.md"):
+        if needle not in t:
+            rep.fail("PROMPT.md", f"missing '{needle}'")
 
 
 # ---------- preview.html ----------

@@ -33,11 +33,11 @@ class Scaffold(unittest.TestCase):
         self.tmp = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, self.tmp, ignore_errors=True)
 
-    def test_creates_six_files_and_refuses_to_overwrite(self):
+    def test_creates_seven_files_and_refuses_to_overwrite(self):
         r = run("scaffold.py", "demo", cwd=self.tmp)
         self.assertEqual(r.returncode, 0, r.stderr)
         names = sorted(p.name for p in (self.tmp / "design" / "demo").iterdir())
-        self.assertEqual(names, ["AGENT-BRIEF.md", "DESIGN-SYSTEM.md", "DESIGN.md", "UX-SPEC.md", "preview.html", "tokens.json"])
+        self.assertEqual(names, ["AGENT-BRIEF.md", "DESIGN-SYSTEM.md", "DESIGN.md", "PROMPT.md", "UX-SPEC.md", "preview.html", "tokens.json"])
         self.assertNotEqual(run("scaffold.py", "demo", cwd=self.tmp).returncode, 0)
 
     def test_rejects_bad_slugs(self):
@@ -238,7 +238,7 @@ class MeasureHarness(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stderr)
         passed, total, files = map(int, r.stdout.split())
         self.assertEqual(total, 13)
-        self.assertEqual(files, 6)
+        self.assertEqual(files, 7)
         self.assertGreaterEqual(passed, 11)
 
 
@@ -252,7 +252,7 @@ class ScaffoldFlat(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             r = self.run_in(d, "--flat", "--out", "pack")
             self.assertEqual(r.returncode, 0, r.stderr)
-            self.assertEqual(len(list((Path(d) / "pack").iterdir())), 6)
+            self.assertEqual(len(list((Path(d) / "pack").iterdir())), 7)
             self.assertEqual(self.run_in(d, "--flat", "--out", "pack").returncode, 1)
 
     def test_flat_rejects_a_slug_and_missing_slug_is_an_error(self):
@@ -353,3 +353,63 @@ class PaletteAndSurface(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class PromptAndShip(unittest.TestCase):
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.tmp, ignore_errors=True)
+        self.pack = self.tmp / "demo"
+        shutil.copytree(SKILL / "assets", self.pack)
+        (self.pack / "preview-app-shell.html").unlink()
+        for f in self.pack.iterdir():  # a finished pack has no sample markers
+            if f.suffix in (".md", ".json", ".html"):
+                f.write_text(f.read_text(encoding="utf-8").replace("<!-- ui-spec-designer:sample -->\n", "").replace("ui-spec-designer:sample", "done"), encoding="utf-8")
+
+    def fails(self):
+        return [l for l in run("validate.py", str(self.pack)).stdout.splitlines() if l.startswith("FAIL  ")]
+
+    def test_prompt_is_required_and_must_name_real_files(self):
+        self.assertEqual(self.fails(), [])
+        p = self.pack / "PROMPT.md"
+        text = p.read_text(encoding="utf-8")
+        p.write_text(text.replace("`UX-SPEC.md`", "`UX-SPEC.md` `NOPE.md`"), encoding="utf-8")
+        self.assertTrue(any("NOPE.md" in l for l in self.fails()))
+        p.write_text(text.replace("`tokens.json`", "tokens"), encoding="utf-8")
+        self.assertTrue(any("does not name tokens.json" in l for l in self.fails()))
+        p.unlink()
+        self.assertTrue(any("PROMPT.md: missing" in l for l in self.fails()))
+
+    def test_ship_refuses_an_invalid_pack_and_writes_a_reproducible_archive(self):
+        import zipfile, hashlib
+        out = self.tmp / "o.zip"
+        (self.pack / "PROMPT.md").unlink()
+        self.assertEqual(run("ship.py", str(self.pack), "--out", str(out), cwd=self.tmp).returncode, 1)
+        self.assertFalse(out.exists())
+        shutil.copy2(SKILL / "assets" / "PROMPT.md", self.pack / "PROMPT.md")
+        t = self.pack / "PROMPT.md"
+        t.write_text(t.read_text(encoding="utf-8").replace("<!-- ui-spec-designer:sample -->\n", ""), encoding="utf-8")
+        r = run("ship.py", str(self.pack), "--stack", "react", "--out", str(out), cwd=self.tmp)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        first = out.read_bytes()
+        run("ship.py", str(self.pack), "--stack", "react", "--out", str(out), cwd=self.tmp)
+        self.assertEqual(out.read_bytes(), first)
+        with zipfile.ZipFile(out) as z:
+            self.assertEqual(z.namelist()[0], "PROMPT.md")
+            self.assertEqual(z.namelist()[-1], "MANIFEST.json")
+            m = json.loads(z.read("MANIFEST.json"))
+            self.assertEqual(m["stack"], "react")
+            self.assertNotIn("date", m)
+            for f in m["files"]:
+                self.assertEqual(hashlib.sha256(z.read(f["name"])).hexdigest(), f["sha256"])
+            self.assertNotIn(b"\n  ", z.read("tokens.json"))
+
+    def test_ship_leaves_out_a_preview_that_inlines_a_library(self):
+        pv = self.pack / "preview.html"
+        pv.write_text(pv.read_text(encoding="utf-8").replace("</body>", "<script>/*" + "x" * 30000 + "*/</script></body>"), encoding="utf-8")
+        out = self.tmp / "o.zip"
+        r = run("ship.py", str(self.pack), "--out", str(out), cwd=self.tmp)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("left out", r.stdout)
+        import zipfile
+        self.assertNotIn("preview.html", zipfile.ZipFile(out).namelist())
