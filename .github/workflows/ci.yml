@@ -6,7 +6,9 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: ci-${{ github.ref }}
+  # A new push to a PR branch supersedes its older run. Master runs get their own
+  # group so one never cancels another that may be releasing.
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
   cancel-in-progress: true
 env:
   CLAUDE_CODE_VERSION: "2.1.352"
@@ -114,3 +116,29 @@ jobs:
           PR_NUMBER: ${{ github.event.pull_request.number }}
           GH_REPO: ${{ github.repository }}
         run: gh pr review "$PR_NUMBER" --approve --body "ci-ok passed"
+
+  # Runs once per merge, after every gate above passed on this exact commit, so
+  # nothing is validated twice. For each plugin whose plugin.json version has no
+  # tag yet, create <plugin>-v<version> and a GitHub release.
+  release:
+    needs: [ci-ok]
+    if: github.event_name == 'push' && needs.ci-ok.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    concurrency:
+      group: release
+      cancel-in-progress: false
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0  # release.py reads git tags; a shallow checkout has none
+      - name: Tag and release every unreleased plugin version
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python3 tools/release.py pending | while read -r tag name version; do
+            echo "Releasing $tag"
+            gh release create "$tag" --target "$GITHUB_SHA" --title "$name $version" --generate-notes
+          done
