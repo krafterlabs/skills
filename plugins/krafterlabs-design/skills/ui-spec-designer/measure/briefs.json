@@ -31,6 +31,10 @@
       "id": "landing",
       "surface": "landing",
       "brief": "A landing page for a developer tool that turns Postgres schemas into typed API clients: hero, how it works in three steps, a code sample, pricing (free, team), and a sign-up call to action. Audience is backend engineers; tone is plain and confident."
+    },
+    {
+      "id": "console",
+      "brief": "A local control-plane console that supervises several coding agents: an inbox of runs that need a human, live runs with step graph and time, cost per step, and actions to approve, pause or close a run. Web, used all day on a laptop, dark first with full light parity. Reference products: Linear, Vercel dashboard, GitHub Actions."
     }
   ],
   "prompts": {

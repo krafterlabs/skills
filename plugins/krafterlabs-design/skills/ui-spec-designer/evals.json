@@ -24,6 +24,14 @@
     {
       "prompt": "spec a home screen widget showing my next ride and ETA, android and ios",
       "should_trigger": true
+    },
+    {
+      "prompt": "improve my agent supervision dashboard concept, here is the concept.md; I want an inbox-first console like Linear",
+      "should_trigger": true
+    },
+    {
+      "prompt": "make the design pack shippable as one zip I can give to another AI with a build prompt",
+      "should_trigger": true
     }
   ],
   "negative_cases": [
@@ -80,6 +88,22 @@
     {
       "prompt": "our admin UI in this repo is inconsistent, clean it up into a design system without changing the look much",
       "assertion": "Runs scripts/audit_existing.py once, offers keep, evolve and redesign options with keep recommended, includes a Migration subsection, and edits no file outside design/<slug>/"
+    },
+    {
+      "prompt": "redesign my dashboard; here is a detailed concept file",
+      "assertion": "Asks the product questions (job, audience, reference products, density, views, data and actions) and shows 2 to 3 directions with wireframes before running scaffold.py; does not scaffold from the concept file alone"
+    },
+    {
+      "prompt": "design an inbox-first operations console for supervising coding agents",
+      "assertion": "Scaffolds with --surface console, keeps one grouped filterable sortable list instead of repeated lists, includes a Cmd+K palette with Recent first, a single run map with a time axis for pipelines, confirmation before pause, and persisted preferences, and checks the preview at 700, 1100 and 1440 px in both themes"
+    },
+    {
+      "prompt": "use the Ocean Depths theme for the pack",
+      "assertion": "Writes a theme.json (primary, neutral, fonts), runs palette.py --theme, and ends with offline system font stacks rather than a CDN font"
+    },
+    {
+      "prompt": "make it shippable",
+      "assertion": "Fills the PROMPT.md target stack, runs scripts/ship.py which validates first, and reports the archive path, size and whether preview.html was included; uploads nothing"
     }
   ]
 }
