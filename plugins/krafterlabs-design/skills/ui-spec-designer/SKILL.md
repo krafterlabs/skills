@@ -6,7 +6,7 @@ model: sonnet
 user-invocable: true
 argument-hint: "[what to design or refactor] | refresh"
 metadata:
-  version: "0.1.6"
+  version: "0.1.7"
   author: krafterlabs
 ---
 
@@ -45,7 +45,7 @@ Paths are relative to this skill's directory; `<pack>` is `design/<slug>`.
 |---|---|---|
 | New pack | `scripts/scaffold.py <slug>` or `--flat --out <folder>` | copying six files |
 | Mode of a project | `scripts/audit_existing.py <dir> --detect` (then `--json`) | scanning code |
-| Colour tokens from one accent | `scripts/palette.py <accent-hex> --write <pack>` | hand-picking hex values and contrast tuning |
+| Colour tokens from one accent, or a base palette or named theme (`--theme theme.json`: primary, neutral, fonts) | `scripts/palette.py <accent-hex> --write <pack>` | hand-picking hex values and contrast tuning |
 | DESIGN.md colours and radii | `scripts/sync_design.py <pack>` | duplicating hex values (typography, spacing, motion and components stay yours to write) |
 | Preview CSS variables | `scripts/sync_preview.py <pack>` | the `:root` block |
 | Is a colour pair legible | `scripts/contrast.py <fg> <bg> [--min 3]` | contrast arithmetic |

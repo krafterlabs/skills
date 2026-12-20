@@ -59,6 +59,7 @@ When the user has no stack, offer this one consistent set, each with its light o
 
 ## Tokens tooling
 - Source of truth: `tokens.json` (W3C DTCG). Build step options: Style Dictionary (to CSS, Swift, Android XML, Tailwind), or a 30-line script generating CSS custom properties.
+- Named themes (for example a theme-factory theme): transcribe it to a `theme.json` with `primary` (becomes `accent`), optional `neutral` (sets the grey hue) and `fonts` (`body`, `mono`), then run `palette.py --theme theme.json --write <pack>`. Primary maps to `accent.base` and `focus.ring`, neutral to `bg`, `text` and `border`, status colours stay derived and contrast-safe. Fonts never load from a CDN: they become offline system stacks, and only web-safe names stay first. A heading font has no token; add `font.family.heading` yourself if the design needs it.
 - DESIGN.md linting: Google's `@google/design.md` CLI (optional; needs npm and network to install, so it is not required by this skill; `scripts/validate.py` covers the core checks offline).
 
 ## Testing and checking (note in the spec)

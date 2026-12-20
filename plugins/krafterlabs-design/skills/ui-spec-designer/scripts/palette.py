@@ -6,6 +6,14 @@ meets the validator's floors (4.5:1 for text, 3:1 for UI), so nobody tunes hex v
 
   palette.py <accent-hex> [--neutral-hue DEG] [--print]      print the color group as JSON
   palette.py <accent-hex> --write <pack-dir>                  replace `color` in <pack>/tokens.json
+  palette.py --theme <theme.json> [--write <pack-dir>]        base palette: primary (accent), optional
+                                                              neutral (hex, sets the grey hue) and fonts
+                                                              {body, mono}; fonts become offline system stacks
+
+A theme file, e.g. one transcribed from a named theme, is plain JSON:
+  {"name": "Ocean Depths", "primary": "#1A6B8A", "neutral": "#2D3E4A", "fonts": {"body": "Inter", "mono": "JetBrains Mono"}}
+Named fonts are never fetched: Inter becomes the system sans stack, a serif name becomes Georgia and
+serif, a mono name the system mono stack. Only web-safe names (Arial, Georgia, Verdana...) stay first.
 
 Roles match the sample pack: bg.base, bg.raised, text.primary, text.muted, border.subtle, accent.base,
 accent.on, focus.ring, success, warning, danger. Neutrals are tinted with the accent's hue (or
@@ -89,10 +97,43 @@ def generate(accent, neutral_hue=None):
             "light": light, "dark": dark}
 
 
+WEB_SAFE = {"arial", "helvetica", "georgia", "times new roman", "courier new", "verdana", "trebuchet ms", "tahoma"}
+SANS = ["system-ui", "-apple-system", "Segoe UI", "Roboto", "sans-serif"]
+MONO = ["ui-monospace", "SFMono-Regular", "Menlo", "Consolas", "monospace"]
+SERIF = ["Georgia", "Times New Roman", "serif"]
+
+
+def font_stack(name, mono=False):
+    """Offline font stack for a named font: the name only stays first when it is web-safe."""
+    n = (name or "").strip()
+    low = n.lower()
+    generic = MONO if (mono or "mono" in low or "code" in low or "courier" in low) else (
+        SERIF if any(k in low for k in ("serif", "georgia", "times", "playfair", "garamond", "merriweather", "lora")) and "sans" not in low else SANS)
+    return [n] + generic if low in WEB_SAFE and n not in generic else generic
+
+
+def load_theme(path):
+    t = json.loads(Path(path).read_text(encoding="utf-8"))
+    if not isinstance(t, dict) or not HEX.match(str(t.get("primary", ""))):
+        raise ValueError("theme needs a hex \"primary\" colour")
+    if "neutral" in t and not HEX.match(str(t["neutral"])):
+        raise ValueError("theme neutral must be a hex colour")
+    return t
+
+
 def main(argv):
+    theme = None
+    if "--theme" in argv:
+        i = argv.index("--theme")
+        try:
+            theme = load_theme(argv[i + 1])
+        except (IndexError, OSError, ValueError) as e:
+            print(f"error: --theme: {e}", file=sys.stderr)
+            return 2
+        argv = argv[:i] + [theme["primary"]] + argv[i + 2:]
     args = [a for a in argv if not a.startswith("--")]
-    nh = None
-    if "--neutral-hue" in argv:
+    nh = from_hex(theme["neutral"])[0] * 360 if theme and "neutral" in theme else None
+    if "--neutral-hue" in argv:  # an explicit hue wins over a theme's neutral
         try:
             nh = float(argv[argv.index("--neutral-hue") + 1])
             args = [a for a in args if a != argv[argv.index("--neutral-hue") + 1]]
@@ -122,6 +163,11 @@ def main(argv):
             return 2
         data = json.loads(tp.read_text(encoding="utf-8"))
         data["color"] = color
+        fonts = (theme or {}).get("fonts") or {}
+        fam = data.get("font", {}).get("family", {})
+        for key, token in (("body", "sans"), ("mono", "mono")):
+            if fonts.get(key) and token in fam:
+                fam[token]["$value"] = font_stack(fonts[key], mono=(key == "mono"))
         tp.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         tp.write_text(re.sub(r'\[\s*("[^"\]]*"),\s*("[^"\]]*"),\s*([0-9.]+)\s*\]', r'[\1, \2, \3]', tp.read_text(encoding="utf-8")), encoding="utf-8")
         print(f"color group written to {tp}; now run sync_design.py, sync_preview.py, validate.py")
