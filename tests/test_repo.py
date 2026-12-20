@@ -91,7 +91,7 @@ class Workflows(unittest.TestCase):
             self.assertIn(needle, ci, needle)
 
     def test_every_job_has_a_timeout(self):
-        for name in ("ci.yml", "release.yml"):
+        for name in ("ci.yml",):
             text = self.text(name)
             jobs = len(re.findall(r"^  [a-z][a-z0-9-]*:\n    (?:if:|needs:|runs-on:|strategy:)", text, re.M))
             self.assertEqual(text.count("timeout-minutes:"), jobs, f"{name}: a job has no timeout")
@@ -99,20 +99,17 @@ class Workflows(unittest.TestCase):
     def test_ci_runs_the_python_suite(self):
         self.assertIn("unittest discover", self.text("ci.yml"))
 
-    def test_release_runs_on_master_pushes_and_uses_the_tool(self):
-        rel = self.text("release.yml")
-        self.assertIn("branches: [master]", rel)
-        self.assertIn("tools/release.py pending", rel)
-        self.assertIn("contents: write", rel)
-        self.assertIn("cancel-in-progress: false", rel)
+    def test_release_job_runs_once_on_master_after_the_gates(self):
+        ci = self.text("ci.yml")
+        self.assertFalse((REPO / ".github" / "workflows" / "release.yml").exists())
+        self.assertIn("tools/release.py pending", ci)
+        self.assertIn("needs: [ci-ok]", ci[ci.index("  release:"):])
+        self.assertIn("github.event_name == 'push'", ci[ci.index("  release:"):])
+        self.assertIn("contents: write", ci)
+        self.assertIn("cancel-in-progress: false", ci[ci.index("  release:"):])
 
     def test_release_checkout_fetches_tags(self):
-        self.assertIn("fetch-depth: 0", self.text("release.yml"))
-
-    def test_release_runs_the_gates_before_publishing(self):
-        rel = self.text("release.yml")
-        self.assertLess(rel.index("validate.py"), rel.index("gh release create"))
-        self.assertLess(rel.index("unittest"), rel.index("gh release create"))
+        self.assertIn("fetch-depth: 0", self.text("ci.yml")[self.text("ci.yml").index("  release:"):])
 
     def test_ci_enforces_version_bumps_on_pull_requests(self):
         ci = self.text("ci.yml")
