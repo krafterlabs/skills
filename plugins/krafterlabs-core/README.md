@@ -15,7 +15,7 @@ claude plugin marketplace add krafterlabs/skills
 claude plugin install krafterlabs-core@krafterlabs
 ```
 
-Restart Claude Code. The [main README](../../README.md#add-the-marketplace) explains every way to add the marketplace, including per project, and what to do when search finds nothing. From a local clone use `tools/install-local.sh krafterlabs-core`.
+Restart Claude Code. The [main README](../../docs/installation.md) explains every way to add the marketplace, including per project, and what to do when search finds nothing. From a local clone use `tools/install-local.sh krafterlabs-core`.
 
 ## What the band shows
 

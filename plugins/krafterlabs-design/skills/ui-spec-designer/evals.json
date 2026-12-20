@@ -1,0 +1,85 @@
+{
+  "skill": "ui-spec-designer",
+  "trigger_cases": [
+    {
+      "prompt": "design a dashboard for our city ops managers to see how rides are doing right now",
+      "should_trigger": true
+    },
+    {
+      "prompt": "can you mock up a settings screen for the mobile app, android first",
+      "should_trigger": true
+    },
+    {
+      "prompt": "make me a design system with tokens for this project",
+      "should_trigger": true
+    },
+    {
+      "prompt": "redesign our admin panel layout, maybe a bento grid",
+      "should_trigger": true
+    },
+    {
+      "prompt": "I want a TUI for managing kubernetes contexts, spec the layout and keys",
+      "should_trigger": true
+    },
+    {
+      "prompt": "spec a home screen widget showing my next ride and ETA, android and ios",
+      "should_trigger": true
+    }
+  ],
+  "negative_cases": [
+    {
+      "prompt": "fix the CSS bug where the sidebar overlaps the content at 800px",
+      "should_trigger": false
+    },
+    {
+      "prompt": "write a React component for a date picker",
+      "should_trigger": false
+    },
+    {
+      "prompt": "explain what a design token is",
+      "should_trigger": false
+    },
+    {
+      "prompt": "set up Tailwind in this Next.js project",
+      "should_trigger": false
+    },
+    {
+      "prompt": "review this PR for accessibility regressions",
+      "should_trigger": false
+    },
+    {
+      "prompt": "review this Figma design and tell me which text fails contrast",
+      "should_trigger": false
+    },
+    {
+      "prompt": "convert this design tokens JSON file into a Tailwind config",
+      "should_trigger": false
+    },
+    {
+      "prompt": "write the CSS for the DESIGN.md that is already in this repo",
+      "should_trigger": false
+    }
+  ],
+  "quality_assertions": [
+    {
+      "prompt": "design a dashboard for our city ops managers",
+      "assertion": "Asks product questions (who, job, success signal, constraints) in at most one batch before any design choice, then proposes 2-3 directions with ASCII wireframes and marks one recommended"
+    },
+    {
+      "prompt": "design a dashboard for our city ops managers",
+      "assertion": "Creates design/<slug>/ with DESIGN.md, DESIGN-SYSTEM.md, tokens.json, UX-SPEC.md, AGENT-BRIEF.md and preview.html, and scripts/validate.py exits 0 on it"
+    },
+    {
+      "prompt": "design a single-file loan EMI calculator artifact",
+      "assertion": "preview.html contains no http(s):// URL, external stylesheet, script src, fetch or remote font, and has a prefers-reduced-motion rule"
+    },
+    {
+      "prompt": "spec a terminal UI for tailing logs over ssh",
+      "assertion": "UX-SPEC.md states a minimum terminal size, a 16-colour fallback, NO_COLOR handling, a help overlay and that Esc always backs out"
+    },
+    {
+      "prompt": "our admin UI in this repo is inconsistent, clean it up into a design system without changing the look much",
+      "assertion": "Runs scripts/audit_existing.py once, offers keep, evolve and redesign options with keep recommended, includes a Migration subsection, and edits no file outside design/<slug>/"
+    }
+  ]
+}

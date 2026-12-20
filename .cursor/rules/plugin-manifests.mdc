@@ -1,6 +1,6 @@
 ---
 description: Plugin manifest, marketplace metadata and versioning rules
-globs: plugins/*/plugin.json,templates/**/plugin.json,plugins/*/commands/**,tools/sync-manifests.py
+globs: plugins/*/plugin.json,plugins/*/commands/**,tools/sync-manifests.py
 alwaysApply: false
 ---
 

@@ -62,7 +62,7 @@ Claude Code, Cursor (Grok Build) and OpenAI. These rules are non-negotiable.
 ## Tests and rules
 - The Python suite in `tests/` (stdlib `unittest`) covers the tools and the repo. Run `python3 -m unittest discover -s tests -t . -v`; adding a rule, plugin or workflow needs a test.
 - Authoring rules exist twice, in `.claude/rules/*.md` and `.cursor/rules/*.mdc`, with identical prose bodies (a test enforces this). Edit both together.
-- `plugins/` ships only real plugins; `templates/starter-plugin` is the only scaffold.
+- `plugins/` ships only real plugins; there is no template or starter kit, copy an existing plugin.
 
 ## Verification gate
 - Before finishing any task that adds or modifies a skill, run

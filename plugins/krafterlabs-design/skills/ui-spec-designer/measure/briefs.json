@@ -1,0 +1,40 @@
+{
+  "briefs": [
+    {
+      "id": "dashboard",
+      "brief": "A ride-operations dashboard for a city ops manager at a bike-taxi company: live fleet health, unmatched ride requests per zone, captain supply vs demand, today vs last week. Web, used on a large monitor in a control room, light and dark."
+    },
+    {
+      "id": "mobile",
+      "brief": "A mobile screen (iOS and Android) where a bike-taxi captain sees today's earnings, a goal progress bar, and the next incentive; used one-handed outdoors in bright sun, between rides."
+    },
+    {
+      "id": "tui",
+      "brief": "A terminal UI for an on-call engineer to triage failing deploys: list of services with status, a log pane for the selected one, key hints. Must work in 80x24 and respect NO_COLOR."
+    },
+    {
+      "id": "webapp",
+      "surface": "web-app",
+      "brief": "A web app for a small clinic's receptionist to manage today's appointments: a calendar day view, a waiting-room queue, patient quick-find, and check-in. Desktop first, used all day, keyboard heavy."
+    },
+    {
+      "id": "widget",
+      "surface": "home-widget",
+      "brief": "A home-screen widget (small and medium sizes, iOS and Android) showing a runner's weekly distance against their goal and the next planned run; glanceable, updates a few times a day."
+    },
+    {
+      "id": "artifact",
+      "surface": "artifact",
+      "brief": "A single-file HTML artifact: a loan repayment calculator where the user moves sliders for amount, rate and term and sees monthly payment, total interest and an amortisation chart. Shareable as one file, works offline."
+    },
+    {
+      "id": "landing",
+      "surface": "landing",
+      "brief": "A landing page for a developer tool that turns Postgres schemas into typed API clients: hero, how it works in three steps, a code sample, pricing (free, team), and a sign-up call to action. Audience is backend engineers; tone is plain and confident."
+    }
+  ],
+  "prompts": {
+    "with_skill": "Read <SKILL_DIR>/SKILL.md and follow that skill (scripts and references live beside it; run its scripts with python3 using absolute paths). You cannot ask the user questions: treat the brief as the full interview and make reasonable assumptions, noting them. Pick one design direction yourself. Write the finished pack so its files sit directly in <OUT>/ ; run the skill's validate.py and fix failures. No network, no subagents, touch no other folder. Final message under 80 words. Brief: <BRIEF>",
+    "without_skill": "Design a UI/UX spec pack that another coding agent could build from without asking questions, for the brief. Include design tokens (JSON), a design doc with rationale, component and layout specs, and one self-contained preview.html that opens offline. You cannot ask the user questions: make reasonable assumptions and note them. Do not use any skill and do not read the skill folder <SKILL_DIR>. Write all files directly into <OUT>/ and touch no other folder. No network, no subagents. Final message under 80 words. Brief: <BRIEF>"
+  }
+}

@@ -188,14 +188,11 @@ def main():
     dirs = sorted(p for p in plugins.iterdir() if p.is_dir()) if plugins.is_dir() else []
     for p in dirs:
         check_plugin(p)
-    tpl = ROOT / "templates" / "starter-plugin"
-    if tpl.is_dir():
-        check_plugin(tpl)
     if errors:
         print("\n".join(f"ERROR {e}" for e in errors))
         print(f"\n{len(errors)} error(s)")
         return 1
-    print(f"OK: {len(dirs)} plugin(s) + template validated")
+    print(f"OK: {len(dirs)} plugin(s) validated")
     return 0
 
 

@@ -2,7 +2,6 @@
 description: Rules for authoring SKILL.md files and their evals
 paths:
   - "plugins/*/skills/**"
-  - "templates/**/skills/**"
 ---
 
 # Authoring skills

@@ -1,0 +1,9 @@
+{
+  "dashboard":     {"optional_groups": [], "playbook": "references/surfaces/dashboard.md"},
+  "web-app":       {"optional_groups": [], "playbook": "references/surfaces/web-app.md"},
+  "landing":       {"optional_groups": [], "playbook": "references/surfaces/landing.md"},
+  "mobile-screen": {"optional_groups": [], "playbook": "references/surfaces/mobile-screen.md"},
+  "home-widget":   {"optional_groups": ["shadow", "motion"], "playbook": "references/surfaces/home-widget.md"},
+  "artifact":      {"optional_groups": ["motion"], "playbook": "references/surfaces/artifact.md"},
+  "tui":           {"optional_groups": ["shadow", "radius", "motion"], "playbook": "references/surfaces/tui.md"}
+}
