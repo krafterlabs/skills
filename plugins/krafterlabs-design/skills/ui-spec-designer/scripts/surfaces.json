@@ -1,5 +1,6 @@
 {
   "dashboard":     {"optional_groups": [], "playbook": "references/surfaces/dashboard.md"},
+  "console":       {"optional_groups": [], "playbook": "references/surfaces/console.md"},
   "web-app":       {"optional_groups": [], "playbook": "references/surfaces/web-app.md"},
   "landing":       {"optional_groups": [], "playbook": "references/surfaces/landing.md"},
   "mobile-screen": {"optional_groups": [], "playbook": "references/surfaces/mobile-screen.md"},

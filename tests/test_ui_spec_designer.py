@@ -57,6 +57,18 @@ class SyncPreview(unittest.TestCase):
         r = run("sync_preview.py", str(SKILL / "assets"), "--check")
         self.assertEqual(r.returncode, 0, r.stdout)
 
+    def test_app_shell_sample_is_in_sync_and_scaffolds_for_console(self):
+        tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, tmp, ignore_errors=True)
+        shell = SKILL / "assets" / "preview-app-shell.html"
+        self.assertIn("ui-spec-designer:sample", shell.read_text(encoding="utf-8"))
+        r = run("scaffold.py", "ops", "--surface", "console", cwd=tmp)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        pack = tmp / "design" / "ops"
+        self.assertEqual((pack / "preview.html").read_bytes(), shell.read_bytes())
+        self.assertEqual(run("sync_preview.py", str(pack), "--check").returncode, 0)
+        self.assertNotIn("external URL", run("validate.py", str(pack)).stdout)
+
     def test_generation_is_byte_for_byte_reproducible(self):
         a = run("sync_preview.py", str(SKILL / "assets"), "--print").stdout
         b = run("sync_preview.py", str(SKILL / "assets"), "--print").stdout
@@ -166,10 +178,14 @@ class MeasureHarness(unittest.TestCase):
     def test_grader_runs_on_the_sample_pack_and_has_no_absolute_paths(self):
         src = (self.MEASURE / "grade.py").read_text(encoding="utf-8")
         self.assertNotIn("/Users/", src)
+        # Grade a freshly scaffolded pack: assets/ also holds the console sample preview.
+        tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, tmp, ignore_errors=True)
+        run("scaffold.py", "demo", cwd=tmp)
         r = subprocess.run([sys.executable, "-c",
             "import sys, pathlib; sys.path.insert(0, %r); import grade; "
             "R, n, c = grade.grade(%r); print(sum(R.values()), len(R), n)" % (
-                str(self.MEASURE), str(self.MEASURE.parent / "assets"))], capture_output=True, text=True)
+                str(self.MEASURE), str(tmp / "design" / "demo"))], capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stderr)
         passed, total, files = map(int, r.stdout.split())
         self.assertEqual(total, 13)
