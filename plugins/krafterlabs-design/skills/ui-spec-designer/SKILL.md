@@ -6,7 +6,7 @@ model: sonnet
 user-invocable: true
 argument-hint: "[what to design or refactor] | refresh"
 metadata:
-  version: "0.2.1"
+  version: "0.2.2"
   author: krafterlabs
 ---
 
