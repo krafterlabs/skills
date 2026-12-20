@@ -14,11 +14,15 @@ Ask these, adapted to the prompt. Not design questions.
 4. **What exists today?** Current product, workaround, competitor, or nothing. (Triggers refactor mode when there is code.)
 5. **Constraints that are not negotiable:** platform, deadline, brand, accessibility level, offline, data sensitivity, who will build it.
 
+6. **Reference products and views (apps and dashboards):** two products to feel like, which views matter most, what data exists and which actions must really act. A concept file does not answer this.
+
 Grill rules: one follow-up per vague answer ("faster" than what? "modern" for whom?). Name contradictions ("you want dense and calm: which wins when they conflict?"). If an answer reveals a different real problem, say so and confirm before continuing.
 
 Restate in 4 lines (who, job, success signal, constraints) plus every assumption. Move on unless the user objects.
 
 ## Phase B: propose directions (no question batch; you present)
+
+**Hard gate:** present directions and wait for a pick before scaffolding, even when the user supplied a detailed concept file. Patching a first guess over several rounds is the failure this prevents.
 
 Present 2-3 concepts. Each: **name**, one-line idea, ASCII wireframe (max ~12 lines), feel (from `motion-and-feel.md` presets), layout pattern (from `layouts.md`), who it suits, main risk. Mark one "(Recommended)" and say why. Include at least one that is less obvious than the default for the subject. In refactor mode include "keep the identity, systematise it".
 
