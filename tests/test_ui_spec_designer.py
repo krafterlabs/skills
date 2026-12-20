@@ -307,6 +307,38 @@ class PaletteAndSurface(unittest.TestCase):
                 self.assertEqual(other, [], accent)
         self.assertEqual(self.run_py("palette.py", "#2F5BEA").stdout, self.run_py("palette.py", "#2F5BEA").stdout)
 
+    def test_theme_file_sets_accent_neutral_and_offline_font_stacks(self):
+        with tempfile.TemporaryDirectory() as d:
+            pack = Path(d) / "p"
+            shutil.copytree(self.SK / "assets", pack)
+            theme = Path(d) / "t.json"
+            theme.write_text(json.dumps({"name": "Ocean", "primary": "#1A6B8A", "neutral": "#2D3E4A",
+                                         "fonts": {"body": "Inter", "mono": "JetBrains Mono"}}), encoding="utf-8")
+            self.assertEqual(self.run_py("palette.py", "--theme", str(theme), "--write", str(pack)).returncode, 0)
+            self.assertEqual(self.run_py("sync_design.py", str(pack)).returncode, 0)
+            self.assertEqual(self.run_py("sync_preview.py", str(pack)).returncode, 0)
+            tok = json.loads((pack / "tokens.json").read_text(encoding="utf-8"))
+            self.assertEqual(tok["font"]["family"]["sans"]["$value"][-1], "sans-serif")
+            self.assertEqual(tok["font"]["family"]["sans"]["$value"][0], "system-ui")
+            self.assertEqual(tok["font"]["family"]["mono"]["$value"][-1], "monospace")
+            out = self.run_py("validate.py", str(pack)).stdout
+            self.assertEqual([l for l in out.splitlines() if l.startswith("FAIL  ") and "sample marker" not in l], [])
+            same = self.run_py("palette.py", "#1A6B8A", "--neutral-hue", "205").stdout
+            self.assertEqual(self.run_py("palette.py", "--theme", str(theme)).stdout.count("#"), same.count("#"))
+        for bad in ("{}", "[]", "not json"):
+            with tempfile.TemporaryDirectory() as d:
+                (Path(d) / "t.json").write_text(bad, encoding="utf-8")
+                self.assertEqual(self.run_py("palette.py", "--theme", str(Path(d) / "t.json")).returncode, 2, bad)
+        self.assertEqual(self.run_py("palette.py", "--theme", "/nonexistent.json").returncode, 2)
+
+    def test_font_stacks_are_offline_and_end_in_a_generic_family(self):
+        sys.path.insert(0, str(self.SK / "scripts"))
+        import palette
+        self.assertEqual(palette.font_stack("Inter")[-1], "sans-serif")
+        self.assertEqual(palette.font_stack("Playfair Display"), ["Georgia", "Times New Roman", "serif"])
+        self.assertEqual(palette.font_stack("Arial")[0], "Arial")
+        self.assertEqual(palette.font_stack("Fira Code")[-1], "monospace")
+
     def test_palette_rejects_bad_input(self):
         self.assertEqual(self.run_py("palette.py", "blue").returncode, 2)
 
