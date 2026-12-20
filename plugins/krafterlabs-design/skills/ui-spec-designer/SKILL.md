@@ -6,7 +6,7 @@ model: sonnet
 user-invocable: true
 argument-hint: "[what to design or refactor] | refresh"
 metadata:
-  version: "0.1.4"
+  version: "0.1.5"
   author: krafterlabs
 ---
 
@@ -34,7 +34,7 @@ Stay cheap: load this file and one surface playbook only; scripts do the determi
 4. **Fill gaps only.** Phase C of [interview](references/interview.md), only for facts the chosen direction still needs.
 5. **Scaffold.** Run `python3 scripts/scaffold.py <slug> --surface <surface>` to create `design/<slug>/` from `assets/`, or `scaffold.py --flat --out <folder>` to fill an empty folder directly. It never overwrites. Replace every sample value in all six files. Read the one matching playbook in `references/surfaces/` (dashboard, console, web-app, mobile-screen, home-widget, tui, artifact, landing). Pick libraries from [libraries](references/libraries.md) as options, each with a light alternative.
 6. **Sync and validate.** After editing `tokens.json`, run `sync_design.py` (DESIGN.md colours and radii) and `sync_preview.py` (preview CSS variables) on the pack, then `validate.py`. Fix every FAIL; explain any WARN you keep.
-7. **Verify before showing.** Open `preview.html` at 700, 1100 and 1440 px in both themes (a browser pane, or a headless browser if one exists; otherwise say you could not). Fix horizontal overflow, fixed widths, clipped menus and console errors first. The validator cannot see these.
+7. **Verify before showing.** Open `preview.html` at 700, 1100 and 1440 px in both themes (a browser pane, or a headless browser if one exists; otherwise say you could not). Fix horizontal overflow, fixed widths, clipped menus and console errors first. The validator only warns about fixed widths; `python3 measure/overflow.py <pack>` measures overflow with a local Chromium when one exists (it skips and says so otherwise).
 8. **Show.** Name the folder and say `preview.html` opens offline by double-click. If a browser pane exists, open it and check the console is clean.
 9. **Iterate.** Repeat step 6 after every edit; `tokens.json` is edited first.
 

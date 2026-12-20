@@ -52,6 +52,49 @@ class Scaffold(unittest.TestCase):
         self.assertIn("sample marker", r.stdout)
 
 
+class LayoutChecks(unittest.TestCase):
+    def setUp(self):
+        sys.path.insert(0, str(SCRIPTS))
+        import validate
+        self.v = validate
+        self.shell = (SKILL / "assets" / "preview-app-shell.html").read_text(encoding="utf-8")
+
+    def test_app_shell_sample_has_no_layout_findings(self):
+        self.assertEqual(self.v.layout_findings(self.shell, "console"), [])
+
+    def test_smells_are_reported_as_warnings_not_failures(self):
+        bad = self.shell.replace("</style>", ".a{width:320px}.menu{position:absolute}.g{grid-auto-flow:dense}</style>").replace(
+            'id="undo">Undo</button>', 'id="undo"></button><input>')
+        text = " | ".join(self.v.layout_findings(bad, "console"))
+        for needle in ("fixed pixel widths", "dense", "popover", "accessible name"):
+            self.assertIn(needle, text)
+        self.assertIn("filter and sort", " ".join(self.v.layout_findings("<html></html>", "dashboard")))
+        tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, tmp, ignore_errors=True)
+        run("scaffold.py", "demo", cwd=tmp)
+        pv = tmp / "design" / "demo" / "preview.html"
+        pv.write_text(pv.read_text(encoding="utf-8").replace("</style>", ".a{width:320px}</style>"), encoding="utf-8")
+        out = run("validate.py", str(tmp / "design" / "demo")).stdout
+        self.assertRegex(out, r"WARN\s+preview.html: fixed pixel widths")
+
+    def test_overflow_check_skips_without_a_browser_and_reads_a_fake_one(self):
+        tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, tmp, ignore_errors=True)
+        page = tmp / "p.html"
+        page.write_text("<html><body>ok</body></html>", encoding="utf-8")
+        tool = str(SKILL / "measure" / "overflow.py")
+        env = {**ENV, "PATH": "/nonexistent", "CHROME_BIN": ""}
+        r = subprocess.run([sys.executable, tool, str(page)], capture_output=True, text=True, env=env)
+        self.assertEqual((r.returncode, "skipped" in r.stdout), (0, True))
+        self.assertEqual(subprocess.run([sys.executable, tool, str(page), "--require"], capture_output=True, text=True, env=env).returncode, 2)
+        fake = tmp / "fakechrome"
+        fake.write_text("#!%s\nprint('<html data-ow=\"overflow 900\"></html>')\n" % sys.executable, encoding="utf-8")
+        fake.chmod(0o755)
+        r = subprocess.run([sys.executable, tool, str(page), "--browser", str(fake), "--widths", "700"], capture_output=True, text=True, env=ENV)
+        self.assertEqual(r.returncode, 1, r.stdout)
+        self.assertIn("FAIL 700px dark: overflow 900", r.stdout)
+
+
 class SyncPreview(unittest.TestCase):
     def test_shipped_sample_preview_is_in_sync(self):
         r = run("sync_preview.py", str(SKILL / "assets"), "--check")

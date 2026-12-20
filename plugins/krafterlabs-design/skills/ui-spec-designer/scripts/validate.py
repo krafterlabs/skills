@@ -444,6 +444,55 @@ def check_preview(pack, rep, tok_flat):
         rep.warn("preview.html", "no visible theme toggle button found")
 
 
+def layout_findings(html, surface=None):
+    """Static layout smells in preview.html: advisory warnings, never failures. A page can pass every
+    other check and still be rigid, so these point at what the validator cannot measure."""
+    out = []
+    css = "\n".join(re.findall(r"<style[^>]*>(.*?)</style>", html, re.S | re.I))
+    css = re.sub(r"/\*tokens:start\*/.*?/\* tokens:end \*/", "", css, flags=re.S)
+    css = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
+    fixed = [m.group(0).strip() for m in re.finditer(
+        r"(?<![\w-])(?:width|min-width|margin(?:-(?:left|right))?|padding-(?:left|right))\s*:\s*[^;{}]*\b\d{3,}px[^;{}]*", css)
+        if not re.search(r"min\(|clamp\(|calc\(|var\(", m.group(0))]
+    if fixed:
+        out.append(f"fixed pixel widths or side margins ({len(fixed)}, e.g. '{fixed[0][:50]}'): use rem, %, fr, min() or clamp()")
+    if re.search(r"grid-auto-flow\s*:[^;]*dense", css):
+        out.append("grid-auto-flow: dense reorders tiles away from DOM reading order")
+    if re.search(r"(?:menu|popover|dropdown|listbox)[^{}]*\{[^}]*position\s*:\s*absolute", css) and re.search(r"overflow(?:-x|-y)?\s*:\s*(?:hidden|auto|scroll)", css):
+        out.append("an absolutely positioned menu or popover sits in a page that clips overflow: use the popover attribute or position: fixed")
+    labels = set(re.findall(r"<label[^>]+for=[\"']([^\"']+)", html, re.I))
+    unnamed = 0
+    for m in re.finditer(r"<(input|select|textarea)\b([^>]*)>", html, re.I):
+        a = m.group(2)
+        if re.search(r"type=[\"']?(hidden|submit|button)", a, re.I) or re.search(r"aria-label(?:ledby)?=|title=", a, re.I):
+            continue
+        i = re.search(r"\bid=[\"']([^\"']+)", a)
+        if not (i and i.group(1) in labels):
+            unnamed += 1
+    for m in re.finditer(r"<button\b([^>]*)>(.*?)</button>", html, re.S | re.I):
+        text = re.sub(r"<[^>]+>|&#?\w+;", "", m.group(2)).strip()
+        if not text and not re.search(r"aria-label(?:ledby)?=|title=", m.group(1), re.I):
+            unnamed += 1
+    if unnamed:
+        out.append(f"{unnamed} interactive control(s) have no accessible name (aria-label, label or visible text)")
+    if surface in ("dashboard", "console") and not (re.search(r"filter", html, re.I) and re.search(r"sort", html, re.I)):
+        out.append(f"a {surface} should offer filter and sort controls on its data views (ignore for a glance-only page, and note it in UX-SPEC.md)")
+    return out
+
+
+def check_layout(pack, rep, tok_flat):
+    p = pack / "preview.html"
+    if not p.exists():
+        return
+    surface = None
+    try:
+        surface = json.loads((pack / "tokens.json").read_text(encoding="utf-8"))["$extensions"][EXT_KEY].get("surface")
+    except Exception:
+        pass
+    for msg in layout_findings(p.read_text(encoding="utf-8"), surface):
+        rep.warn("preview.html", msg)
+
+
 def check_sample(pack, rep):
     """Templates are a SAMPLE pack. A real pack must not still contain sample markers."""
     marks = {n: SAMPLE_MARKER for n in PACK_FILES}
@@ -463,6 +512,7 @@ def validate(pack, allow_sample=False):
     check_design(pack, rep, flat)
     check_markdown(pack, rep)
     check_preview(pack, rep, flat)
+    check_layout(pack, rep, flat)
     if not allow_sample:
         check_sample(pack, rep)
     return rep
