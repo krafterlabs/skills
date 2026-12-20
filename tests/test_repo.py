@@ -106,6 +106,9 @@ class Workflows(unittest.TestCase):
         self.assertIn("contents: write", rel)
         self.assertIn("cancel-in-progress: false", rel)
 
+    def test_release_checkout_fetches_tags(self):
+        self.assertIn("fetch-depth: 0", self.text("release.yml"))
+
     def test_release_runs_the_gates_before_publishing(self):
         rel = self.text("release.yml")
         self.assertLess(rel.index("validate.py"), rel.index("gh release create"))
