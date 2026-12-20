@@ -47,7 +47,7 @@
       "name": "krafterlabs-design",
       "source": "./plugins/krafterlabs-design",
       "description": "Local-first UI/UX spec designer: grills you on what you are building, proposes design directions, then writes DESIGN.md, DTCG tokens, a UX spec, an agent brief and an offline preview. Also audits and systematises existing UIs.",
-      "version": "0.1.4",
+      "version": "0.1.5",
       "author": {
         "name": "0xStackRover"
       },
