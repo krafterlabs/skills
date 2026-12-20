@@ -55,6 +55,15 @@ Claude Code, Cursor (Grok Build) and OpenAI. These rules are non-negotiable.
   or `plugins/*/.claude-plugin/plugin.json` / `plugins/*/.cursor-plugin/plugin.json`.
   Regenerate with `python3 tools/sync-manifests.py`.
 
+## CI and releases
+- Releases are a job in `ci.yml` (after `ci-ok`, on pushes to `master`); there is no `release.yml`. It needs `fetch-depth: 0` because `tools/release.py pending` reads git tags.
+- Edits under `.github/workflows/` need a token with the `workflow` scope to push.
+
+## Verification
+- A passing validator is not proof that a UI works. For any change to a preview or sample page, open it in a browser at 700, 1100 and 1440 px in both themes (`measure/overflow.py` does the overflow part); say so when you could not.
+- Scripts in a skill's `scripts/` start no processes and use no network (a test enforces it); optional tooling that needs a browser lives in `measure/`.
+- A design pack has seven files, `PROMPT.md` first; `validate.py` requires it.
+
 ## Mandatory evals
 - Every skill has `evals.json` with >= 5 positive trigger cases, >= 3 negative
   (do-not-trigger) cases, and >= 2 output quality assertions.

@@ -10,10 +10,11 @@ It first asks about *what you are building* (who, the job, how you will know it 
 | `DESIGN-SYSTEM.md` | the system as a Figma file would carry it: variable collections and modes, styles, grids, naming conventions, components with variants and auto layout, patterns, widgets, screens |
 | `tokens.json` | [W3C DTCG](https://www.designtokens.org/) tokens in the draft format (hex colours, string dimensions), light and dark, with declared contrast pairs |
 | `UX-SPEC.md` | usage scene, jobs, flows, layout and reflow, states, motion, accessibility, build options |
-| `AGENT-BRIEF.md` | paste-able hand-off for the next agent |
+| `PROMPT.md` | the entry point: read order, target-stack fill-in, locked vs free, definition of done |
+| `AGENT-BRIEF.md` | the rules and locked decisions for the next agent |
 | `preview.html` | one self-contained file; opens by double-click; no network |
 
-Surfaces: dashboard, web app, mobile screen, home-screen widget, terminal UI, single-file artifact, landing page. It also **refactors existing UI**: it scans your code, reports what the visual system really is, and proposes a systematised version without touching your source files.
+Surfaces: dashboard, console (app shell), web app, mobile screen, home-screen widget, terminal UI, single-file artifact, landing page. It also **refactors existing UI**: it scans your code, reports what the visual system really is, and proposes a systematised version without touching your source files.
 
 ## Install
 
@@ -44,6 +45,9 @@ Scripts under `skills/ui-spec-designer/scripts/` do the mechanical work so the m
 | `contrast.py <fg> <bg>` | WCAG ratio of two hex colours, exit 1 below `--min` (default 4.5) |
 | `sync_preview.py <pack>` | generates the preview's CSS variables from `tokens.json`, byte-for-byte reproducible |
 | `validate.py <pack>` | checks DTCG shape, alias resolution, light/dark parity, WCAG contrast, DESIGN.md order and references, DESIGN.md and tokens parity, offline preview, sample markers gone |
+| `palette.py --theme theme.json --write <pack>` | base palette or named theme (primary, neutral, fonts); fonts become offline system stacks |
+| `ship.py <pack> [--stack NAME]` | only on request: validates, then writes one reproducible zip with a manifest; leaves out a preview that inlines a large script |
+| `measure/overflow.py <pack>` | optional: loads the preview at 700, 1100 and 1440 px in both themes in a local headless Chromium and reports horizontal overflow; skips when no browser |
 | `audit_existing.py <dir>` | read-only summary of an existing codebase's colours, type, spacing, radii, shadows, motion |
 | `audit_existing.py <dir> --detect` | one line, `mode: new` or `mode: refactor`, so the model does not guess |
 | `validate.py --selftest` | proves the validator rejects 17 kinds of broken pack and accepts 2 edge cases that must stay valid |
@@ -60,7 +64,8 @@ skills/ui-spec-designer/
   SKILL.md  evals.json
   assets/        a complete valid SAMPLE pack (marked as sample; the validator rejects leftovers)
   references/    interview, craft, refactor, layouts, motion-and-feel, libraries, refresh, surfaces/*
-  scripts/       scaffold, surfaces.json, palette, sync_design, sync_preview, contrast, validate, audit_existing
+  scripts/       scaffold, surfaces.json, palette, sync_design, sync_preview, contrast, validate, audit_existing, ship
+  measure/       grade.py, briefs.json, overflow.py
 ```
 
 Repo-level tests for this plugin live in `tests/test_ui_spec_designer.py`.
@@ -78,6 +83,9 @@ Manual only. Ask the skill to `refresh`: it edits references with dated entries,
 
 ## To do
 
+- [ ] Re-run the skill on a supplied concept file and confirm the gate (questions, then directions, then scaffold) holds; needs a person to answer the interview.
+- [ ] Click through the console sample's mobile drawer and `?` shortcuts list in a browser (overflow, palette, inspector, confirm and Undo are already verified).
+- [ ] Make validate.py's layout warnings errors once real packs have been through them.
 - [ ] Measure what the skill teaches beyond the model's own knowledge: run each eval with and without the skill, and prune lines that change nothing (keep exact keys, values and commands; drop general advice). Done once for `references/` by judgement; not yet measured.
 
 - [ ] Run the skill end to end on a real brief per surface (dashboard, mobile, TUI, artifact) and keep one reviewed example pack per surface as a regression fixture.

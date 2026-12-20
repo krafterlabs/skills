@@ -42,7 +42,7 @@ plugins/<plugin>/hooks/           TypeScript hooks modules and their tests
 tools/                            validate.py, sync-manifests.py, check.sh, install-local.sh
 tests/                            Python unittest suite for the tools and the repository
 .claude/rules/  .cursor/rules/    the same authoring rules, once per assistant
-.github/                          CI, release workflow and Dependabot
+.github/                          CI (including the release job) and Dependabot
 docs/                             these guides and the architecture decision records
 ```
 
