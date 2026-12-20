@@ -77,6 +77,12 @@ class LayoutChecks(unittest.TestCase):
         out = run("validate.py", str(tmp / "design" / "demo")).stdout
         self.assertRegex(out, r"WARN\s+preview.html: fixed pixel widths")
 
+    def test_prose_that_never_names_a_view_is_flagged(self):
+        prose = "".join((SKILL / "assets" / n).read_text(encoding="utf-8") for n in ("DESIGN.md", "DESIGN-SYSTEM.md", "UX-SPEC.md"))
+        self.assertEqual(self.v.unnamed_views((SKILL / "assets" / "preview.html").read_text(encoding="utf-8"), prose), [])
+        self.assertEqual(self.v.unnamed_views(self.shell, prose), ["Agents", "Command palette", "Inbox", "Runs"])
+        self.assertEqual(self.v.unnamed_views(self.shell, prose + " Inbox Runs Agents Command palette"), [])
+
     def test_overflow_check_skips_without_a_browser_and_reads_a_fake_one(self):
         tmp = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, tmp, ignore_errors=True)
