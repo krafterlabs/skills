@@ -35,6 +35,9 @@ A city ops manager keeps this open on a second screen and glances at it between 
 ## Interaction and motion
 Hover and press feedback 80ms. Panel open 220ms `standard`, close 140ms `exit`. Values tween over `base` once on load. Keyboard: `g` then `h` home, `/` focuses search, `r` refreshes. Reduced motion: no slides, fades at `instant`. No auto-refresh that moves content under the cursor; refresh updates in place and stamps the time.
 
+## Preferences that persist
+Theme, time range and the last selected range are remembered per browser (localStorage in the preview, the same in the real app). Interactive consoles also persist density, filters, sort, group, view and sidebar state.
+
 ## Accessibility
 Contrast declared in `tokens.json` (text 4.5:1, UI 3:1) in both themes. Status never by colour alone. Visible 2px focus ring using `color.*.focus.ring`. Tiles are landmarks with headings; charts have a text summary and a table view. Touch targets 44px on touch layouts. Layout holds at 200% text size.
 

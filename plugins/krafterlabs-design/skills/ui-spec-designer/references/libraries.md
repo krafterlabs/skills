@@ -3,7 +3,7 @@
 last-reviewed: 2026-12-20. Versions are intentionally omitted: the builder must check the current stable version and licence at build time. Always list a **light option** (no dependency) beside the usual one, and record the choice in UX-SPEC.md "Build notes" as an option, not a mandate.
 
 ## Recommended default set (consoles and apps)
-When the user has no stack, offer this one consistent set, each with its light option, so the spec does not mix libraries.
+When the user has no stack, offer this one consistent set, each with its light option, so the spec does not mix libraries. Pick by the project's framework and size, not by habit: Next.js only for a hosted app, `cmdk` and shadcn/ui only in React, Cytoscape.js when the run map must work in any framework or open from `file://`, React Flow only in a React-only app, TanStack Table when you need sort, filter and virtualisation. Check the current version and licence at build time and never make a library a requirement of the spec. Keep the viewport and the card renderer separate so the library can be swapped, and keep layout a pure function with tests.
 
 | Need | Recommended | Light option |
 |---|---|---|
