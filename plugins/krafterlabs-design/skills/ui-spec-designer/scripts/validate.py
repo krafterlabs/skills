@@ -480,6 +480,18 @@ def layout_findings(html, surface=None):
     return out
 
 
+def unnamed_views(html, prose):
+    """Named views in preview.html (navigation entries, the page title, dialogs, asides) that the
+    prose files never mention: a sign the design changed and the words did not."""
+    names = []
+    for nav in re.findall(r"<nav\b.*?</nav>", html, re.S | re.I):
+        names += [re.sub(r"<[^>]+>|&#?\w+;", "", a).strip() for a in re.findall(r"<a\b[^>]*>(.*?)</a>", nav, re.S | re.I)]
+    names += re.findall(r"<(?:dialog|aside)\b[^>]*aria-label=[\"']([^\"']+)", html, re.I)
+    names += [re.sub(r"<[^>]+>", "", h).strip() for h in re.findall(r"<h1\b[^>]*>(.*?)</h1>", html, re.S | re.I)]
+    low = prose.lower()
+    return sorted({n for n in names if len(n) > 2 and n.lower() not in low})
+
+
 def check_layout(pack, rep, tok_flat):
     p = pack / "preview.html"
     if not p.exists():
@@ -489,8 +501,13 @@ def check_layout(pack, rep, tok_flat):
         surface = json.loads((pack / "tokens.json").read_text(encoding="utf-8"))["$extensions"][EXT_KEY].get("surface")
     except Exception:
         pass
-    for msg in layout_findings(p.read_text(encoding="utf-8"), surface):
+    html = p.read_text(encoding="utf-8")
+    for msg in layout_findings(html, surface):
         rep.warn("preview.html", msg)
+    prose = "\n".join((pack / n).read_text(encoding="utf-8") for n in ("DESIGN.md", "DESIGN-SYSTEM.md", "UX-SPEC.md") if (pack / n).exists())
+    names = unnamed_views(html, prose)
+    if names:
+        rep.warn("preview.html", "views or components never named in DESIGN.md, DESIGN-SYSTEM.md or UX-SPEC.md (prose may be stale after a redesign): " + ", ".join(names[:6]))
 
 
 def check_sample(pack, rep):
