@@ -2,6 +2,29 @@
 
 last-reviewed: 2026-12-20. Versions are intentionally omitted: the builder must check the current stable version and licence at build time. Always list a **light option** (no dependency) beside the usual one, and record the choice in UX-SPEC.md "Build notes" as an option, not a mandate.
 
+## Recommended default set (consoles and apps)
+When the user has no stack, offer this one consistent set, each with its light option, so the spec does not mix libraries.
+
+| Need | Recommended | Light option |
+|---|---|---|
+| App framework | Vite + React + TypeScript (Next.js for a hosted app) | server-rendered HTML + vanilla JS |
+| Components | shadcn/ui on Radix primitives (Sidebar, Dialog, AlertDialog, DropdownMenu, Tabs, Tooltip) | native elements and ARIA patterns |
+| Command palette | `cmdk` (shadcn Command) on `Cmd+K` / `Ctrl+K` | a small dialog with a combobox and listbox |
+| Tables | TanStack Table | native `table` with `aria-sort` |
+| Run map (graph + time) | Cytoscape.js (framework-agnostic, MIT) behind a small module, HTML cards, layout as a pure tested function, built with Vite library mode to one script that works from `file://`; React Flow (`@xyflow/react`) with ELK or dagre if React-only (React Flow does not lay nodes out) | absolutely positioned cards with hand-written pan and zoom, up to about 50 nodes |
+| Tokens | W3C DTCG `tokens.json` through Style Dictionary; modes live on the semantic layer | a script that emits CSS variables |
+| Icons | Lucide, or an inline SVG sprite | inline SVG |
+| Checks | axe-core, Playwright screenshots at 700 / 1100 / 1440 px in both themes, a keyboard pass | the same, by hand |
+
+## Conventions (put in UX-SPEC.md Build notes)
+- Tokens are the only source of colour, space, radius and type. Components bind to the semantic layer, never primitives. Every token used must exist: an undefined one silently invalidates the whole declaration.
+- State is always icon, word and colour; providers by glyph and name.
+- One filter, sort and group state for every data view.
+- Hard-to-undo actions (pause, close) ask first and say what has happened so far; other actions act at once and offer Undo.
+- Every palette item shows its shortcut; `?` lists them; only `Cmd+K` works while typing.
+- Layout comes from container queries and `clamp()`. Graphs keep their natural size and scroll; fit once, on request.
+- Name CSS classes with a component prefix and grep for a name before adding one. Check at 700, 1100 and 1440 px in both themes and run the page, not only the validator.
+
 ## Web UI
 | Need | Usual option | Light option | Pick when |
 |---|---|---|---|
