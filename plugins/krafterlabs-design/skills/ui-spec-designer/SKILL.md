@@ -6,7 +6,7 @@ model: sonnet
 user-invocable: true
 argument-hint: "[what to design or refactor] | refresh"
 metadata:
-  version: "0.1.7"
+  version: "0.2.0"
   author: krafterlabs
 ---
 
@@ -32,31 +32,33 @@ Stay cheap: load this file and one surface playbook only; scripts do the determi
 2. **Grill the product, not the design.** Follow Phase A of [interview](references/interview.md): what is being built, for whom, the job, the success signal, constraints, what exists. Push back once on each vague answer. Skip what the project or the prompt already answers, but a supplied concept file or brief never skips this step or the next: it answers what exists, not what the user wants. Ask at least job, audience, reference products, density, which views matter, and what data and actions exist.
 3. **Propose directions.** Give 2-3 concepts, one recommended, each with a one-line idea, a small ASCII wireframe, the feel, a layout pattern from [layouts](references/layouts.md) and the main risk. Check them against [craft](references/craft.md) so they are choices for this subject, not defaults. The user picks, merges or redirects. Hard gate: do not scaffold until one direction is chosen, however rich the input. In refactor mode, one option is "keep the identity, systematise it".
 4. **Fill gaps only.** Phase C of [interview](references/interview.md), only for facts the chosen direction still needs.
-5. **Scaffold.** Run `python3 scripts/scaffold.py <slug> --surface <surface>` to create `design/<slug>/` from `assets/`, or `scaffold.py --flat --out <folder>` to fill an empty folder directly. It never overwrites. Replace every sample value in all six files. Read the one matching playbook in `references/surfaces/` (dashboard, console, web-app, mobile-screen, home-widget, tui, artifact, landing). Pick libraries from [libraries](references/libraries.md) as options, each with a light alternative.
+5. **Scaffold.** Run `python3 scripts/scaffold.py <slug> --surface <surface>` to create `design/<slug>/` from `assets/`, or `scaffold.py --flat --out <folder>` to fill an empty folder directly. It never overwrites. Replace every sample value in all seven files. Read the one matching playbook in `references/surfaces/` (dashboard, console, web-app, mobile-screen, home-widget, tui, artifact, landing). Pick libraries from [libraries](references/libraries.md) as options, each with a light alternative.
 6. **Sync and validate.** After editing `tokens.json`, run `sync_design.py` (DESIGN.md colours and radii) and `sync_preview.py` (preview CSS variables) on the pack, then `validate.py`. Fix every FAIL; explain any WARN you keep. After a redesign, rewrite the prose too: the validator warns when the preview names a view that DESIGN.md, DESIGN-SYSTEM.md and UX-SPEC.md never mention.
 7. **Verify before showing.** Open `preview.html` at 700, 1100 and 1440 px in both themes (a browser pane, or a headless browser if one exists; otherwise say you could not). Fix horizontal overflow, fixed widths, clipped menus and console errors first. The validator only warns about fixed widths; `python3 measure/overflow.py <pack>` measures overflow with a local Chromium when one exists (it skips and says so otherwise).
 8. **Show.** Name the folder and say `preview.html` opens offline by double-click. If a browser pane exists, open it and check the console is clean.
 9. **Iterate.** Repeat step 6 after every edit; `tokens.json` is edited first.
+10. **Ship, only on request.** When the user says "make it shippable", fill the `PROMPT.md` target stack, run `python3 scripts/ship.py <pack> --stack <name>`, and report the archive path, its size and whether `preview.html` was included. It validates first and stops on any failure; it never uploads.
 
 ## Scripts: run them, never rewrite their work
 Paths are relative to this skill's directory; `<pack>` is `design/<slug>`.
 
 | Need | Command | Replaces hand-writing |
 |---|---|---|
-| New pack | `scripts/scaffold.py <slug>` or `--flat --out <folder>` | copying six files |
+| New pack | `scripts/scaffold.py <slug>` or `--flat --out <folder>` | copying seven files |
 | Mode of a project | `scripts/audit_existing.py <dir> --detect` (then `--json`) | scanning code |
 | Colour tokens from one accent, or a base palette or named theme (`--theme theme.json`: primary, neutral, fonts) | `scripts/palette.py <accent-hex> --write <pack>` | hand-picking hex values and contrast tuning |
 | DESIGN.md colours and radii | `scripts/sync_design.py <pack>` | duplicating hex values (typography, spacing, motion and components stay yours to write) |
 | Preview CSS variables | `scripts/sync_preview.py <pack>` | the `:root` block |
 | Is a colour pair legible | `scripts/contrast.py <fg> <bg> [--min 3]` | contrast arithmetic |
 | Everything correct | `scripts/validate.py <pack>` | manual review |
+| One shareable archive (only when asked to "make it shippable") | `scripts/ship.py <pack> [--stack NAME] [--out FILE]` | zipping by hand |
 
 Two cross-file rules the validator enforces: every `components` key in DESIGN.md must appear as a backticked code name in DESIGN-SYSTEM.md, and spacing and font sizes used in DESIGN.md must exist as `space.*` and `font.size.*` tokens (add the token first). Scripts never write prose: the sample text and "Fleet Pulse" content in the body files must be replaced by you; the validator fails until the sample markers are gone. Edit the preview body, not the generated block between the `tokens:start` and `tokens:end` markers.
 
 ## Examples
 Prompt: "design a dashboard for ride ops, dark and light". After the interview and a chosen direction:
 ```
-python3 scripts/scaffold.py ride-ops --surface dashboard   # design/ride-ops/ with six sample files
+python3 scripts/scaffold.py ride-ops --surface dashboard   # design/ride-ops/ with seven sample files
 python3 scripts/palette.py "#2F5BEA" --write design/ride-ops   # colour group, light and dark, contrast-safe
 # replace the remaining sample values
 python3 scripts/sync_design.py design/ride-ops
@@ -67,10 +69,11 @@ Prompt: "clean up the styling in this repo". `audit_existing.py . --detect` prin
 What "done" looks like for one component is in `assets/DESIGN-SYSTEM.md` (Button/Primary); for a whole pack, the sample in `assets/`.
 
 ## Output
-A folder `design/<slug>/` with six files, validated:
+A folder `design/<slug>/` with seven files, validated:
 
 | File | Purpose |
 |---|---|
+| `PROMPT.md` | The entry point: read order, target stack fill-in, locked vs free, definition of done and report; sends the AI to AGENT-BRIEF.md |
 | `DESIGN.md` | Google DESIGN.md format: YAML tokens plus rationale sections |
 | `DESIGN-SYSTEM.md` | Figma-style structure: variable collections and modes, styles, grids, naming, components with variants, patterns, widgets, screens, handoff |
 | `tokens.json` | W3C DTCG (draft format, hex colours) tokens: colour light and dark, type, space, radius, shadow, motion, contrast pairs |

@@ -17,7 +17,7 @@ from pathlib import Path
 
 ASSETS = Path(__file__).resolve().parent.parent / "assets"
 SURFACES = json.loads((Path(__file__).resolve().parent / "surfaces.json").read_text(encoding="utf-8"))
-FILES = ["DESIGN.md", "DESIGN-SYSTEM.md", "tokens.json", "UX-SPEC.md", "AGENT-BRIEF.md", "preview.html"]
+FILES = ["PROMPT.md", "DESIGN.md", "DESIGN-SYSTEM.md", "tokens.json", "UX-SPEC.md", "AGENT-BRIEF.md", "preview.html"]
 
 
 def main(argv):
