@@ -3,7 +3,7 @@ name: acp-orchestrator
 description: Delegate work between coding agents with ACP (agent control plane). Use when asked to delegate, launch, watch, accept, close, stop or rework ACP tickets, or when `acp` commands refuse an orchestrator action.
 license: MIT
 metadata:
-  version: "0.2.0"
+  version: "0.2.1"
   author: krafterlabs
 ---
 
@@ -50,7 +50,7 @@ ACP routes scoped tasks between coding agents. You delegate and accept. If you w
 - `ticket changed` or a stale attempt: someone else acted first. Re-read `acp status` before doing anything.
 - A worker whose terminal vanished is Blocked, never relaunched automatically. Its owner decides: close it as failed or dropped, then rework if needed.
 - `acp quota` shows how much of the provider's quota is used. `acp tick` notices vanished workers and admits queued work. Run `acp doctor` when the environment looks wrong.
-- `acp help --json` lists commands and exit codes. With `--json`, `send`, `report`, `close` and `rework` print machine-readable output, and a failed command prints one JSON error object with `error`, `exit_code`, `command` and `kind` on stderr.
+- `acp help --json` lists commands, their flags and exit codes. Pass `--json` on every call that offers it (`tick` too). `config edit` and `roles edit` need a terminal, so do not call them. A failed command then prints one JSON error object with `error`, `exit_code`, `command` and `kind` on stderr.
 
 ## Grok via a generic provider
 

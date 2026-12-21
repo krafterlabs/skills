@@ -3,7 +3,7 @@ name: acp-worker
 description: Do an ACP (agent control plane) ticket. Use when you were handed a ticket or a brief file, when a task mentions ACP_TICKET or an ACP ticket to carry out, or before `acp report`.
 license: MIT
 metadata:
-  version: "0.2.0"
+  version: "0.2.1"
   author: krafterlabs
 ---
 
@@ -40,7 +40,7 @@ ACP routes scoped tasks between coding agents. You were handed one. To delegate 
 
 ## Discover commands
 
-`acp help --json` prints a machine-readable manifest of commands and exit codes. Prefer it over parsing human help. `acp report --json` prints machine-readable output, and a failed command then also prints one JSON error object on stderr.
+`acp help --json` lists commands, their flags and exit codes. Prefer it over parsing human help. Pass `--json` on every call that offers it; a failed command then also prints one JSON error object on stderr. `config edit` and `roles edit` need a terminal, so do not call them.
 
 ## Output
 
