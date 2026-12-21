@@ -16,6 +16,14 @@
     {
       "prompt": "Finish this ACP ticket and send the evidence with acp report",
       "should_trigger": true
+    },
+    {
+      "prompt": "My brief file is ready for an ACP ticket, carry it out",
+      "should_trigger": true
+    },
+    {
+      "prompt": "ACP_TICKET is set, what should I do now?",
+      "should_trigger": true
     }
   ],
   "negative_cases": [
@@ -36,6 +44,10 @@
     {
       "prompt": "I was handed an ACP ticket, what do I do first?",
       "assertion": "Says to run `acp role worker` before anything else"
+    },
+    {
+      "prompt": "I finished my ACP ticket, how do I hand it back?",
+      "assertion": "Says to run `acp report` with evidence of what changed and which checks ran"
     }
   ]
 }
