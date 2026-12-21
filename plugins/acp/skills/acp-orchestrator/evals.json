@@ -1,0 +1,49 @@
+{
+  "skill": "acp-orchestrator",
+  "trigger_cases": [
+    {
+      "prompt": "Launch a worker through acp to update the docs and wait for its report",
+      "should_trigger": true
+    },
+    {
+      "prompt": "acp launch exited with code 3, what does that mean?",
+      "should_trigger": true
+    },
+    {
+      "prompt": "Close the ACP ticket the worker just reported",
+      "should_trigger": true
+    },
+    {
+      "prompt": "Rework the failed ACP ticket and tell me which worker has it",
+      "should_trigger": true
+    },
+    {
+      "prompt": "Split this goal across agents with acp and show me the plan",
+      "should_trigger": true
+    }
+  ],
+  "negative_cases": [
+    {
+      "prompt": "Refactor my React component to use hooks",
+      "should_trigger": false
+    },
+    {
+      "prompt": "Write a SQL query that counts users per day",
+      "should_trigger": false
+    },
+    {
+      "prompt": "Explain how Kubernetes schedules pods",
+      "should_trigger": false
+    }
+  ],
+  "quality_assertions": [
+    {
+      "prompt": "My acp launch returned exit code 3",
+      "assertion": "Says the ticket is queued, not failed, and not to launch it again"
+    },
+    {
+      "prompt": "Delegate this work to other agents with acp",
+      "assertion": "Shows the user a plan of agents, tasks and write paths and waits for an OK before launching"
+    }
+  ]
+}

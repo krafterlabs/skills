@@ -8,8 +8,8 @@
     {
       "name": "acp",
       "source": "./plugins/acp",
-      "description": "The ACP driver skill for Claude Code: take part in ACP (agent control plane) work as a driver or orchestrator, with the acp commands, exit codes and rules. Installed by acp setup -g.",
-      "version": "0.1.0",
+      "description": "ACP skills for Claude Code: acp-orchestrator delegates work between agents, acp-worker does a ticket and reports. Installed by acp setup -g.",
+      "version": "0.2.0",
       "author": {
         "name": "0xStackRover"
       },
