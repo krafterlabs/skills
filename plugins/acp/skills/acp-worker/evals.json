@@ -1,0 +1,41 @@
+{
+  "skill": "acp-worker",
+  "trigger_cases": [
+    {
+      "prompt": "You have been assigned ACP ticket t-42; read your brief and do the work",
+      "should_trigger": true
+    },
+    {
+      "prompt": "ACP_TICKET is set in my environment, how do I report my result?",
+      "should_trigger": true
+    },
+    {
+      "prompt": "Your first message names a brief file for an ACP ticket; start on it",
+      "should_trigger": true
+    },
+    {
+      "prompt": "Finish this ACP ticket and send the evidence with acp report",
+      "should_trigger": true
+    }
+  ],
+  "negative_cases": [
+    {
+      "prompt": "Refactor my React component to use hooks",
+      "should_trigger": false
+    },
+    {
+      "prompt": "Write a SQL query that counts users per day",
+      "should_trigger": false
+    },
+    {
+      "prompt": "Explain how Kubernetes schedules pods",
+      "should_trigger": false
+    }
+  ],
+  "quality_assertions": [
+    {
+      "prompt": "I was handed an ACP ticket, what do I do first?",
+      "assertion": "Says to run `acp role worker` before anything else"
+    }
+  ]
+}
