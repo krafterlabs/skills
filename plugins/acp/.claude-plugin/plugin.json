@@ -1,6 +1,6 @@
 {
   "name": "acp",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "ACP skills for Claude Code: acp-orchestrator delegates work between agents, acp-worker does a ticket and reports. Installed by acp setup -g.",
   "author": {
     "name": "0xStackRover"
