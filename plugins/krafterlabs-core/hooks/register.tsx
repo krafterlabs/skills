@@ -3,6 +3,7 @@ import type { EngineInterface, Register } from 'claude-code'
 
 import type { Mode, Snapshot } from '../types'
 import { poll } from './acp/query'
+import { updateAcp } from './acp/update'
 import { openDashboard } from './acp/launch'
 import { view } from './band/render'
 import { initialMode, isMode, saveMode } from './config'
@@ -60,6 +61,7 @@ export const register: Register = (on, options) => {
     await update($, mode, () => start)
     await $.command.register({ name: 'acp', description: 'Open the ACP dashboard' })
     if (start !== 'off') startPolling($)
+    if ((options as { autoUpdateAcp?: boolean }).autoUpdateAcp !== false) void updateAcp($)
     return next(e)
   })
 
