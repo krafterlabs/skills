@@ -44,7 +44,7 @@ Data is polled every 5 seconds and cached. A call that fails or takes over 1.5 s
 ## Updates
 
 - **acp:** once a day, at session start, the band runs `acp update`, which also refreshes what `acp setup -g` installed. acp checks the download against the release checksums and refuses while tickets are live. Turn it off with the plugin option `autoUpdateAcp`.
-- **Plugins:** `acp setup -g` turns on Claude Code's auto-update for this marketplace. By hand: `/plugin`, Marketplaces tab, `krafterlabs`, enable auto-update.
+- **Plugins:** once a day, at session start, the band refreshes the `krafterlabs` marketplace and updates every krafterlabs plugin you installed, even if Claude Code's own auto-update is off. Restart Claude Code to apply. Turn it off with the plugin option `autoUpdatePlugins`.
 
 ## Update and remove
 
