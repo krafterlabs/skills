@@ -10,7 +10,7 @@ const FILL: Record<Level, 'success' | 'warning' | 'error'> = { calm: 'success', 
 export const METER_MIN_COLUMNS = 90
 export const METER_CELLS = 8
 
-type Actions = { onDashboard: () => void; onUnfold: () => void }
+type Actions = { onDashboard: () => void; onFold: () => void; onUnfold: () => void }
 
 export function view($: EngineInterface, e: RenderInput<'AbovePrompt'>, mode: Mode, snap: Snapshot | null, now: number, act: Actions) {
   const { Box, Text, Button } = $.ui.resolve(e)
@@ -19,19 +19,20 @@ export function view($: EngineInterface, e: RenderInput<'AbovePrompt'>, mode: Mo
   let logo = <Text color="suggestion">{LOGO_GLYPH}</Text>
   if (e.surface !== 'terminal') {
     const { Svg } = $.ui.resolve(e)
-    logo = <Svg source={LOGO_SVG} alt="ACP" width={16} height={16} />
+    logo = <Svg source={LOGO_SVG} alt="Krafterlabs" width={16} height={16} />
   }
 
   if (mode === 'fold') {
     return (
       <Box gap="sm" alignItems="center">
         {logo}
-        <Button key="unfold" label="ACP ▸" onPress={act.onUnfold} />
+        <Button key="unfold" label="Krafterlabs ▸" onPress={act.onUnfold} />
       </Box>
     )
   }
 
-  const open = <Button key="dashboard" label="Dashboard ↗" onPress={act.onDashboard} />
+  const open = <Button key="dashboard" label="ACP Dashboard ↗" onPress={act.onDashboard} />
+  const fold = <Button key="fold" label="▾" onPress={act.onFold} />
 
   if (snap === null) {
     return (
@@ -40,14 +41,19 @@ export function view($: EngineInterface, e: RenderInput<'AbovePrompt'>, mode: Mo
         <Text dimColor>ACP …</Text>
         <Box flexGrow={1} />
         {open}
+        {fold}
       </Box>
     )
   }
 
   const stale = !snap.isOk || isStale(snap.at, now)
   const hasMeter = e.props.bodyColumns >= METER_MIN_COLUMNS
-  const left = snap.running > 0 ? (
-    <Text color="success">● {snap.running} running</Text>
+  const busy = [
+    snap.tasks > 0 && `${snap.tasks} ${snap.tasks === 1 ? 'task' : 'tasks'} running`,
+    snap.sessions > 0 && `${snap.sessions} ${snap.sessions === 1 ? 'session' : 'sessions'}`,
+  ].filter(Boolean)
+  const left = busy.length > 0 ? (
+    <Text color="success">● {busy.join(' · ')}</Text>
   ) : (
     <Text dimColor>○ idle</Text>
   )
@@ -79,6 +85,7 @@ export function view($: EngineInterface, e: RenderInput<'AbovePrompt'>, mode: Mo
       {middle}
       <Box flexGrow={1} />
       {open}
+      {fold}
     </Box>
   )
 }

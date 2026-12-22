@@ -3,7 +3,7 @@
 The Krafterlabs band: one row above the Claude Code prompt that shows what the ACP control plane is doing, without leaving the conversation.
 
 ```
-◈  ● 3 running   ◆ claude 71%△ ▮▮▮▮▮▮░░   ✦ gemini 40% ▮▮▮░░░░░        [ Dashboard ↗ ]
+◈  ● 1 task running · 2 sessions   ◆ claude 71%△ ▮▮▮▮▮▮░░   ✦ gemini 40% ▮▮▮░░░░░        [ ACP Dashboard ↗ ] ▾
 ```
 
 ## Install
@@ -21,9 +21,9 @@ Restart Claude Code. The [main README](../../docs/installation.md) explains ever
 
 | Area | Shows | Source |
 |---|---|---|
-| Left | The ACP logo and running agents: top-level `claude` processes (a `claude` whose parent is another `claude` is not counted) | `ps`, falling back to `acp state --json` |
+| Left | The Krafterlabs logo, ACP tasks that are running, and other agent sessions ACP sees on this machine (your own chat counts as one) | `acp state --json` |
 | Middle | The two providers nearest their `quota_ceiling_pct`, each with its mark (`◆` claude, `▲` grok, `✦` gemini, `■` codex, `▼` agy), a usage meter when the band is at least 90 columns wide, `△` near and `▲` at the ceiling; dimmed with `~` when the data is over a minute old | `acp quota status --json` |
-| Right | **Dashboard ↗** runs `acp dashboard --ensure --open`: it starts the dashboard if it is not running and opens it. With an `acp` older than 0.15 it opens `http://localhost:6900` and shows a hint | `acp dashboard`, `xdg-open` or `open` |
+| Right | **ACP Dashboard ↗** runs `acp dashboard --ensure --open`: it starts the dashboard if it is not running and opens it. With an `acp` older than 0.15 it opens `http://localhost:6900` and shows a hint | `acp dashboard`, `xdg-open` or `open` |
 
 ## Commands
 
@@ -32,7 +32,7 @@ Restart Claude Code. The [main README](../../docs/installation.md) explains ever
 | `/krafterlabs-core:band` | Turn the band on (same as `on`) |
 | `/krafterlabs-core:band on` | Show the band |
 | `/krafterlabs-core:band off` | Hide the band and make no `acp` calls |
-| `/krafterlabs-core:band fold` | Collapse the band to a one-button chip |
+| `/krafterlabs-core:band fold` | Collapse the band to a one-button chip (same as the ▾ button) |
 | `/acp` | Open the ACP dashboard |
 
 The choice is remembered across sessions and wins over the plugin config. The band is on by default; the `enabled` option in the plugin config changes that default.

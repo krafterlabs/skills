@@ -1,7 +1,7 @@
 export const LOGO_GLYPH = '◈'
 
 export const LOGO_SVG =
-  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="1.5 -0.75 29 29"><g stroke="#6b76e6" stroke-width="2.5" stroke-linecap="round" fill="#6b76e6"><path d="M16 16V6M16 16 7 22M16 16l9 6" fill="none"/><circle cx="16" cy="16" r="5" stroke="none"/><circle cx="16" cy="5.5" r="3" stroke="none"/><circle cx="6.5" cy="22" r="3" stroke="none"/><circle cx="25.5" cy="22" r="3" stroke="none"/></g></svg>'
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#14161F"/><path d="M6.25 7h5v18h-5zM13.25 16 20.25 7h5.5l-9 11.5z" fill="#fff"/><path d="M15.75 14.5 25.75 25h-6.5l-6-6.5z" fill="#F2A93B"/></svg>'
 
 const GLYPHS: Record<string, string> = { claude: '◆', grok: '▲', gemini: '✦', codex: '■', agy: '▼' }
 
