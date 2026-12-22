@@ -24,7 +24,7 @@ export function view($: EngineInterface, e: RenderInput<'AbovePrompt'>, mode: Mo
 
   if (mode === 'fold') {
     return (
-      <Box gap="sm">
+      <Box gap="sm" alignItems="center">
         {logo}
         <Button key="unfold" label="ACP ▸" onPress={act.onUnfold} />
       </Box>
@@ -35,7 +35,7 @@ export function view($: EngineInterface, e: RenderInput<'AbovePrompt'>, mode: Mo
 
   if (snap === null) {
     return (
-      <Box gap="md">
+      <Box gap="md" alignItems="center">
         {logo}
         <Text dimColor>ACP …</Text>
         <Box flexGrow={1} />
@@ -56,9 +56,9 @@ export function view($: EngineInterface, e: RenderInput<'AbovePrompt'>, mode: Mo
   ) : snap.rows.length === 0 ? (
     <Text dimColor>no quota data</Text>
   ) : (
-    <Box gap="md">
+    <Box gap="md" alignItems="center">
       {snap.rows.map(r => (
-        <Box key={r.name} gap="sm">
+        <Box key={r.name} gap="sm" alignItems="center">
           <Text dimColor={stale} color={stale ? undefined : COLOR[r.level]}>
             {providerGlyph(r.name)} {r.name} {stale ? '~' : ''}<Text bold>{r.percent}%</Text>{MARK[r.level]}
           </Text>
@@ -73,7 +73,7 @@ export function view($: EngineInterface, e: RenderInput<'AbovePrompt'>, mode: Mo
   )
 
   return (
-    <Box gap="md">
+    <Box gap="md" alignItems="center">
       {logo}
       {left}
       {middle}
