@@ -9,7 +9,7 @@
       "name": "acp",
       "source": "./plugins/acp",
       "description": "ACP skills for Claude Code: acp-orchestrator delegates work between agents, acp-worker does a ticket and reports. Installed by acp setup -g.",
-      "version": "0.2.2",
+      "version": "0.2.3",
       "author": {
         "name": "0xStackRover"
       },
