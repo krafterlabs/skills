@@ -31,7 +31,7 @@ This writes to the project's `.claude/settings.json`, which you commit. `--scope
 
 ## Get updates automatically
 
-Auto-update is a setting on your own Claude Code, per marketplace; a publisher cannot switch it on for you. Open `/plugin`, go to **Marketplaces**, select `krafterlabs` and enable **auto-update**. Claude Code then refreshes the catalogue and upgrades installed plugins when a new version is released, and asks you to run `/reload-plugins` to apply it. Without it, use the commands below.
+Auto-update is a setting on your own Claude Code, per marketplace; a publisher cannot switch it on for you. If you install `krafterlabs-core`, it also updates your krafterlabs plugins once a day by itself (its option `autoUpdatePlugins` turns that off). Otherwise, open `/plugin`, go to **Marketplaces**, select `krafterlabs` and enable **auto-update**. Claude Code then refreshes the catalogue and upgrades installed plugins when a new version is released, and asks you to run `/reload-plugins` to apply it. Without it, use the commands below.
 
 To have it on from the start, declare the marketplace in a settings file with `autoUpdate` set. Put this in `~/.claude/settings.json` for yourself, or commit it as the project's `.claude/settings.json` so every teammate gets it (each teammate still has to trust the folder):
 
