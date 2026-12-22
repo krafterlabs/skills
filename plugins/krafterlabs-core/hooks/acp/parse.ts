@@ -10,15 +10,14 @@ const parse = (text: string): Json | Json[] | null => {
   }
 }
 
-export const countRunning = (stdout: string): number | null => {
+export const counts = (stdout: string): { tasks: number; sessions: number } | null => {
   const state = parse(stdout) as Json | null
   if (!state || Array.isArray(state)) return null
-  if (typeof state.running_agents === 'number') return state.running_agents
   const tickets = Array.isArray(state.tickets) ? (state.tickets as Json[]) : []
-  const native = Array.isArray(state.native) ? (state.native as Json[]) : []
-  const own = tickets.filter(t => t.state === 'running').length
-  const sub = native.reduce((n, g) => n + (typeof g.running === 'number' ? g.running : 0), 0)
-  return own + sub
+  return {
+    tasks: tickets.filter(t => t.state === 'running').length,
+    sessions: typeof state.running_agents === 'number' ? state.running_agents : 0,
+  }
 }
 
 export const ceilings = (stdout: string): Record<string, { ceiling: number; isOff: boolean }> => {
@@ -51,15 +50,4 @@ export const readings = (
     ceiling: known[name]?.ceiling ?? 0,
     isOff: known[name]?.isOff ?? false,
   }))
-}
-
-export const countClaude = (psOut: string): number => {
-  const procs = psOut
-    .split('\n')
-    .map(line => line.trim().match(/^(\d+)\s+(\d+)\s+(\S+)/))
-    .filter((m): m is RegExpMatchArray => m !== null)
-    .map(m => ({ pid: m[1], ppid: m[2], name: m[3].split('/').pop() }))
-    .filter(p => p.name === 'claude')
-  const pids = new Set(procs.map(p => p.pid))
-  return procs.filter(p => !pids.has(p.ppid)).length
 }

@@ -3,7 +3,7 @@ import type { EngineInterface } from 'claude-code'
 import type { Snapshot } from '../../types'
 import { nearest } from '../band/severity'
 import { acpArgv } from './argv'
-import { ceilings, countClaude, countRunning, readings } from './parse'
+import { ceilings, counts, readings } from './parse'
 
 const TIMEOUT_MS = 1500
 const CONFIG_EVERY_MS = 60_000
@@ -11,17 +11,13 @@ const CONFIG_EVERY_MS = 60_000
 let known: ReturnType<typeof ceilings> = {}
 let knownAt = 0
 
-async function run($: EngineInterface, argv: string[]): Promise<string | null> {
+async function acp($: EngineInterface, args: string[]): Promise<string | null> {
   try {
-    const out = await $.process.run(argv, { timeoutMs: TIMEOUT_MS })
+    const out = await $.process.run(acpArgv(args), { timeoutMs: TIMEOUT_MS })
     return out.exitCode === 0 ? out.stdout : null
   } catch {
     return null
   }
-}
-
-async function acp($: EngineInterface, argv: string[]): Promise<string | null> {
-  return run($, acpArgv(argv))
 }
 
 export async function poll($: EngineInterface, previous: Snapshot | null): Promise<Snapshot> {
@@ -33,18 +29,18 @@ export async function poll($: EngineInterface, previous: Snapshot | null): Promi
       knownAt = now
     }
   }
-  const [state, quota, ps] = await Promise.all([
+  const [state, quota] = await Promise.all([
     acp($, ['state', '--json']),
     acp($, ['quota', 'status', '--json']),
-    run($, ['ps', '-axo', 'pid=,ppid=,comm=']),
   ])
-  const running = ps !== null ? countClaude(ps) : state === null ? null : countRunning(state)
+  const running = state === null ? null : counts(state)
   const list = quota === null ? null : readings(quota, known)
   if (running === null && list === null) {
-    return { running: previous?.running ?? 0, rows: previous?.rows ?? [], at: previous?.at ?? 0, isOk: false }
+    return { tasks: previous?.tasks ?? 0, sessions: previous?.sessions ?? 0, rows: previous?.rows ?? [], at: previous?.at ?? 0, isOk: false }
   }
   return {
-    running: running ?? previous?.running ?? 0,
+    tasks: running?.tasks ?? previous?.tasks ?? 0,
+    sessions: running?.sessions ?? previous?.sessions ?? 0,
     rows: list === null ? (previous?.rows ?? []) : nearest(list),
     at: now,
     isOk: true,

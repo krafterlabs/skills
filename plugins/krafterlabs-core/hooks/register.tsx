@@ -82,7 +82,8 @@ export const register: Register = (on, options) => {
     if (m === 'off' || e.props.hasSurvey) return next(e)
     return view($, e, m, await read($, snapshot), await $.clock.now(), {
       onDashboard: () => void openDashboard($),
-      onUnfold: () => void apply($, 'on', false),
+      onFold: () => void apply($, 'fold', true),
+      onUnfold: () => void apply($, 'on', true),
     })
   })
 }

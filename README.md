@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="plugins/acp/.claude-plugin/icon.png" alt="Krafterlabs ACP logo" width="96">
+<img src="plugins/krafterlabs-core/.claude-plugin/icon.png" alt="Krafterlabs logo" width="96">
 
 # Krafterlabs plugins
 

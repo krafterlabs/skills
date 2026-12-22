@@ -1,7 +1,7 @@
 import { expect, test } from 'claude-code/testing'
 
 import { acpArgv, dashboardArgv } from './acp/argv'
-import { countClaude, countRunning, ceilings, readings } from './acp/parse'
+import { counts, ceilings, readings } from './acp/parse'
 import { isStale, levelOf, nearest } from './band/severity'
 
 test('severity follows the ceiling', () => {
@@ -22,14 +22,14 @@ test('nearest picks the two closest to their ceilings, skipping off providers', 
   expect(nearest([])).toEqual([])
 })
 
-test('running counts tickets and native subagents; bad json is null', () => {
+test('counts splits running tasks from other sessions; bad json is null', () => {
   const state = JSON.stringify({
     tickets: [{ state: 'running' }, { state: 'closed' }, { state: 'running' }],
-    native: [{ running: 2 }, { running: 0 }],
+    running_agents: 1,
   })
-  expect(countRunning(state)).toBe(4)
-  expect(countRunning(JSON.stringify({ tickets: [], native: [] }))).toBe(0)
-  expect(countRunning('nope')).toBeNull()
+  expect(counts(state)).toEqual({ tasks: 2, sessions: 1 })
+  expect(counts(JSON.stringify({ tickets: [] }))).toEqual({ tasks: 0, sessions: 0 })
+  expect(counts('nope')).toBeNull()
 })
 
 test('readings take the highest pool per provider and join ceilings', () => {
@@ -57,25 +57,7 @@ test('real acp output (captured 2026-12-17): claude week 71% of a 90 ceiling is 
   const rows = nearest(readings(quota, ceilings(cfg)) ?? [])
   expect(rows).toEqual([{ name: 'claude', percent: 71, level: 'warning' }])
   const state = JSON.stringify({ tickets: [{ state: 'closed' }, { state: 'dropped' }], native: [{ running: 0 }], terminals: [] })
-  expect(countRunning(state)).toBe(0)
-})
-
-test('running_agents from acp state wins over the ticket count', () => {
-  expect(countRunning(JSON.stringify({ running_agents: 1, tickets: [], native: [] }))).toBe(1)
-})
-
-test('claude processes: top-level ones only, by basename', () => {
-  const ps = [
-    '    1     0 systemd',
-    '11945 11935 claude',
-    '11990 11945 claude',
-    '12001     1 /usr/local/bin/claude',
-    '12002     1 claudex',
-    '12003 12001 node',
-  ].join('\n')
-  expect(countClaude(ps)).toBe(2)
-  expect(countClaude('')).toBe(0)
-  expect(countClaude(' 11945 11935 claude\n')).toBe(1)
+  expect(counts(state)).toEqual({ tasks: 0, sessions: 0 })
 })
 
 test('acp runs with ~/.local/bin on PATH and its args passed as words', () => {
