@@ -1,4 +1,4 @@
-import type { Engine } from 'claude-code'
+import type { EngineInterface } from 'claude-code'
 
 import type { Snapshot } from '../../types'
 import { nearest } from '../band/severity'
@@ -11,7 +11,7 @@ const CONFIG_EVERY_MS = 60_000
 let known: ReturnType<typeof ceilings> = {}
 let knownAt = 0
 
-async function run($: Engine, argv: string[]): Promise<string | null> {
+async function run($: EngineInterface, argv: string[]): Promise<string | null> {
   try {
     const out = await $.process.run(argv, { timeoutMs: TIMEOUT_MS })
     return out.exitCode === 0 ? out.stdout : null
@@ -20,11 +20,11 @@ async function run($: Engine, argv: string[]): Promise<string | null> {
   }
 }
 
-async function acp($: Engine, argv: string[]): Promise<string | null> {
+async function acp($: EngineInterface, argv: string[]): Promise<string | null> {
   return run($, acpArgv(argv))
 }
 
-export async function poll($: Engine, previous: Snapshot | null): Promise<Snapshot> {
+export async function poll($: EngineInterface, previous: Snapshot | null): Promise<Snapshot> {
   const now = await $.clock.now()
   if (now - knownAt > CONFIG_EVERY_MS) {
     const cfg = await acp($, ['config', 'show', '--effective', '--json'])

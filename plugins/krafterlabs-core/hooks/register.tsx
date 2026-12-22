@@ -1,9 +1,9 @@
 import { atom, read, update } from 'claude-code'
-import type { Engine, Register } from 'claude-code'
+import type { EngineInterface, Register } from 'claude-code'
 
 import type { Mode, Snapshot } from '../types'
 import { poll } from './acp/query'
-import { openDashboard, openTui } from './acp/launch'
+import { openDashboard } from './acp/launch'
 import { view } from './band/render'
 import { initialMode, isMode, saveMode } from './config'
 
@@ -16,7 +16,7 @@ let timer: { cancel: () => void } | undefined
 let isPolling = false
 const alarmed = new Set<string>()
 
-async function refresh($: Engine) {
+async function refresh($: EngineInterface) {
   if (isPolling) return
   isPolling = true
   try {
@@ -35,17 +35,17 @@ async function refresh($: Engine) {
   }
 }
 
-async function tick($: Engine) {
+async function tick($: EngineInterface) {
   if ((await read($, mode)) !== 'off') await refresh($)
 }
 
-function startPolling($: Engine) {
+function startPolling($: EngineInterface) {
   timer?.cancel()
   void refresh($)
   timer = $.clock.every(POLL_MS, () => void tick($))
 }
 
-async function apply($: Engine, next: Mode, isSaved: boolean) {
+async function apply($: EngineInterface, next: Mode, isSaved: boolean) {
   await update($, mode, () => next)
   if (isSaved) await saveMode($, next)
   if (next === 'off') {
@@ -58,7 +58,7 @@ export const register: Register = (on, options) => {
   on('session.start', async ($, e, next) => {
     const start = await initialMode($, options as { enabled?: boolean })
     await update($, mode, () => start)
-    await $.command.register({ name: 'acp', description: 'Open the ACP TUI', isTerminalOnly: true })
+    await $.command.register({ name: 'acp', description: 'Open the ACP dashboard' })
     if (start !== 'off') startPolling($)
     return next(e)
   })
@@ -71,7 +71,7 @@ export const register: Register = (on, options) => {
   })
 
   on('command.run', { command: 'acp' }, async $ => {
-    await openTui($)
+    await openDashboard($)
     return { text: '' }
   })
 
@@ -79,7 +79,6 @@ export const register: Register = (on, options) => {
     const m = await read($, mode)
     if (m === 'off' || e.props.hasSurvey) return next(e)
     return view($, e, m, await read($, snapshot), await $.clock.now(), {
-      onOpen: () => void openTui($),
       onDashboard: () => void openDashboard($),
       onUnfold: () => void apply($, 'on', false),
     })

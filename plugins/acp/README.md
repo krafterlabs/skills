@@ -1,4 +1,4 @@
-# acp
+# <img src=".claude-plugin/icon.png" alt="" width="28"> acp
 
 Two skills for Claude Code that teach an agent to take part in ACP (agent control plane) work. `acp-orchestrator` delegates with `acp launch` and reads the exit codes. `acp-worker` enrolls, reads a brief and reports with evidence.
 

@@ -1,6 +1,6 @@
 import { expect, test } from 'claude-code/testing'
 
-import { acpArgv, dashboardArgv, macTerminalArgv, tmuxArgv } from './acp/argv'
+import { acpArgv, dashboardArgv } from './acp/argv'
 import { countClaude, countRunning, ceilings, readings } from './acp/parse'
 import { isStale, levelOf, nearest } from './band/severity'
 
@@ -39,7 +39,7 @@ test('readings take the highest pool per provider and join ceilings', () => {
     { provider: 'claude', percent: 70, pool: 'b' },
   ]), known)
   expect(list).toEqual([{ name: 'claude', percent: 70, ceiling: 80, isOff: false }])
-  expect(known.agy.isOff).toBe(true)
+  expect(known.agy?.isOff).toBe(true)
   expect(readings('x', known)).toBeNull()
 })
 
@@ -83,8 +83,6 @@ test('acp runs with ~/.local/bin on PATH and its args passed as words', () => {
   expect(argv.slice(0, 2)).toEqual(['sh', '-c'])
   expect(argv[2]).toContain('$HOME/.local/bin')
   expect(argv.slice(3)).toEqual(['acp', 'state', '--json'])
-  expect(tmuxArgv().at(-1)).toContain('exec acp tui')
-  expect(macTerminalArgv()[0]).toBe('osascript')
 })
 
 test('the dashboard button asks acp to start the dashboard and open it', () => {

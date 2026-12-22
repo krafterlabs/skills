@@ -1,34 +1,43 @@
-import type { Engine, RenderEvent } from 'claude-code'
+import type { EngineInterface, RenderInput } from 'claude-code'
 
-import type { Mode, Snapshot } from '../../types'
+import type { Level, Mode, Snapshot } from '../../types'
+import { LOGO_GLYPH, LOGO_SVG, providerGlyph } from './marks'
 import { isStale, MARK } from './severity'
 
 const COLOR = { calm: undefined, warning: 'warning', alarm: 'error' } as const
+const FILL: Record<Level, 'success' | 'warning' | 'error'> = { calm: 'success', warning: 'warning', alarm: 'error' }
 
-type Actions = { onOpen: () => void; onDashboard: () => void; onUnfold: () => void }
+export const METER_MIN_COLUMNS = 90
+export const METER_CELLS = 8
 
-export function view($: Engine, e: RenderEvent, mode: Mode, snap: Snapshot | null, now: number, act: Actions) {
+type Actions = { onDashboard: () => void; onUnfold: () => void }
+
+export function view($: EngineInterface, e: RenderInput<'AbovePrompt'>, mode: Mode, snap: Snapshot | null, now: number, act: Actions) {
   const { Box, Text, Button } = $.ui.resolve(e)
+  const isTerminal = e.surface === 'terminal'
+
+  let logo = <Text color="suggestion">{LOGO_GLYPH}</Text>
+  if (e.surface !== 'terminal') {
+    const { Svg } = $.ui.resolve(e)
+    logo = <Svg source={LOGO_SVG} alt="ACP" width={16} height={16} />
+  }
 
   if (mode === 'fold') {
     return (
       <Box gap="sm">
-        <Button key="unfold" label="Krafterlabs ▸" onPress={act.onUnfold} />
+        {logo}
+        <Button key="unfold" label="ACP ▸" onPress={act.onUnfold} />
       </Box>
     )
   }
 
-  const open = (
-    <Box gap="sm">
-      <Button key="dashboard" label="Dashboard ↗" onPress={act.onDashboard} />
-      <Button key="tui" label="ACP TUI" onPress={act.onOpen} />
-    </Box>
-  )
+  const open = <Button key="dashboard" label="Dashboard ↗" onPress={act.onDashboard} />
 
   if (snap === null) {
     return (
       <Box gap="md">
-        <Text dimColor>Krafterlabs …</Text>
+        {logo}
+        <Text dimColor>ACP …</Text>
         <Box flexGrow={1} />
         {open}
       </Box>
@@ -36,10 +45,11 @@ export function view($: Engine, e: RenderEvent, mode: Mode, snap: Snapshot | nul
   }
 
   const stale = !snap.isOk || isStale(snap.at, now)
+  const hasMeter = e.props.bodyColumns >= METER_MIN_COLUMNS
   const left = snap.running > 0 ? (
     <Text color="success">● {snap.running} running</Text>
   ) : (
-    <Text dimColor>○ 0 running</Text>
+    <Text dimColor>○ idle</Text>
   )
   const middle = !snap.isOk && snap.at === 0 ? (
     <Text dimColor>ACP offline</Text>
@@ -48,15 +58,23 @@ export function view($: Engine, e: RenderEvent, mode: Mode, snap: Snapshot | nul
   ) : (
     <Box gap="md">
       {snap.rows.map(r => (
-        <Text key={r.name} dimColor={stale} color={stale ? undefined : COLOR[r.level]}>
-          {stale ? '~' : ''}{r.name} <Text bold>{r.percent}%</Text>{MARK[r.level]}
-        </Text>
+        <Box key={r.name} gap="sm">
+          <Text dimColor={stale} color={stale ? undefined : COLOR[r.level]}>
+            {providerGlyph(r.name)} {r.name} {stale ? '~' : ''}<Text bold>{r.percent}%</Text>{MARK[r.level]}
+          </Text>
+          {hasMeter && (
+            <Box key={`meter-${r.name}`} width={METER_CELLS} height={isTerminal ? 1 : 0.3} backgroundColor={isTerminal ? 'userMessageBackground' : 'promptBorder'}>
+              <Box width={`${Math.min(100, Math.max(0, Math.round(r.percent)))}%`} backgroundColor={stale ? 'inactive' : FILL[r.level]} />
+            </Box>
+          )}
+        </Box>
       ))}
     </Box>
   )
 
   return (
     <Box gap="md">
+      {logo}
       {left}
       {middle}
       <Box flexGrow={1} />
