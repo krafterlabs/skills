@@ -80,11 +80,14 @@ for (const surface of ['terminal', 'desktop'] as const) {
   }
 }
 
-test('desktop: the logo is a tile as tall as the buttons beside it', async ($, on) => {
-  stubs(on)
-  await $.command.run({ command: 'krafterlabs-core:band', args: 'on' })
-  const ui = await $.ui.mount({ plugin: 'krafterlabs-core', surface: 'desktop', component: 'AbovePrompt', props: { hasSurvey: false } } as const)
-  expect(await ui.find({ type: 'Svg' })).toMatchObject({ props: { width: 28, height: 28 } })
+test('desktop: nothing in the row is taller than a button: a 20px logo, flat text, default buttons', async ($, on) => {
+  stubs(on, argv => (argv[4] === 'state' ? JSON.stringify({ running_agents: 2, tickets: [] }) : undefined))
+  await $.session.start({ source: 'startup', cwd: '/tmp' } as never)
+  await new Promise(r => setTimeout(r, 50))
+  const ui = await $.ui.mount({ plugin: 'krafterlabs-core', surface: 'desktop', component: 'AbovePrompt', props: { hasSurvey: false, bodyColumns: 120 } } as never)
+  expect(await ui.find({ type: 'Svg' })).toMatchObject({ props: { width: 20, height: 20 } })
+  expect(await ui.find({ type: 'Text', text: /^2 sessions$/ })).toMatchObject({ children: ['2 sessions'] })
+  expect((await ui.find({ type: 'Button', key: 'dashboard' }))?.props.variant).toBeUndefined()
   await $.command.run({ command: 'krafterlabs-core:band', args: 'off' })
   await ui.unmount()
 })

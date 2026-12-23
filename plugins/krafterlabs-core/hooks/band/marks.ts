@@ -1,5 +1,5 @@
 export const LOGO_GLYPH = '◈'
-export const LOGO_SIZE = 28
+export const LOGO_SIZE = 20
 export const BRAND_AMBER = '#F2A93B'
 
 export const LOGO_SVG =

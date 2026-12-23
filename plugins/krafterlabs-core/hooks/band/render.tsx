@@ -22,7 +22,7 @@ export function view($: EngineInterface, e: RenderInput<'AbovePrompt'>, snap: Sn
     logo = <Svg source={LOGO_SVG} alt="Krafterlabs" width={LOGO_SIZE} height={LOGO_SIZE} />
   }
 
-  const open = <Button key="dashboard" variant="primary" label="ACP Dashboard ↗" onPress={act.onDashboard} />
+  const open = <Button key="dashboard" label="ACP Dashboard ↗" onPress={act.onDashboard} />
   const fold = <Button key="fold" label="▾" onPress={act.onFold} />
 
   if (snap === null) {
@@ -44,7 +44,10 @@ export function view($: EngineInterface, e: RenderInput<'AbovePrompt'>, snap: Sn
     snap.sessions > 0 && `${snap.sessions} ${snap.sessions === 1 ? 'session' : 'sessions'}`,
   ].filter(Boolean)
   const left = busy.length > 0 ? (
-    <Text><Text color={BRAND_AMBER}>●</Text> <Text bold>{busy.join(' · ')}</Text></Text>
+    <Box gap="sm" alignItems="center">
+      <Text color={BRAND_AMBER}>●</Text>
+      <Text bold>{busy.join(' · ')}</Text>
+    </Box>
   ) : (
     <Text dimColor>○ idle</Text>
   )
