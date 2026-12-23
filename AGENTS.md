@@ -87,3 +87,16 @@ Claude Code, Cursor (Grok Build) and OpenAI. These rules are non-negotiable.
   "quality_assertions":[{"prompt": "...", "assertion": "..."}]
 }
 ```
+
+## Shared rules
+
+Shared across the organisation. Where one disagrees with a rule specific to this repository, the repository rule wins. In particular: the authoring rules above.
+
+- `.claude/rules/diagrams.md`: Mermaid only
+- `.claude/rules/documentation.md`: where docs and decisions live
+- `.claude/rules/engineering.md`: design, dependencies, tests
+- `.claude/rules/git.md`: branches, commits, merging
+- `.claude/rules/pull-requests.md`: what a PR description says
+- `.claude/rules/security.md`: no secrets, least privilege
+- `.claude/rules/work-tracking.md`: every change has a ticket
+- `.claude/rules/writing.md`: crisp writing
