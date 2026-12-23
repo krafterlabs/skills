@@ -1,37 +1,28 @@
 import type { EngineInterface, RenderInput } from 'claude-code'
 
-import type { Level, Mode, Snapshot } from '../../types'
-import { LOGO_GLYPH, LOGO_SVG, providerGlyph } from './marks'
+import type { Level, Snapshot } from '../../types'
+import { BRAND_AMBER, LOGO_GLYPH, LOGO_SIZE, LOGO_SVG, providerGlyph } from './marks'
 import { isStale, MARK } from './severity'
 
 const COLOR = { calm: undefined, warning: 'warning', alarm: 'error' } as const
-const FILL: Record<Level, 'success' | 'warning' | 'error'> = { calm: 'success', warning: 'warning', alarm: 'error' }
+const FILL: Record<Level, string> = { calm: BRAND_AMBER, warning: 'warning', alarm: 'error' }
 
 export const METER_MIN_COLUMNS = 90
 export const METER_CELLS = 8
 
-type Actions = { onDashboard: () => void; onFold: () => void; onUnfold: () => void }
+type Actions = { onDashboard: () => void; onFold: () => void }
 
-export function view($: EngineInterface, e: RenderInput<'AbovePrompt'>, mode: Mode, snap: Snapshot | null, now: number, act: Actions) {
+export function view($: EngineInterface, e: RenderInput<'AbovePrompt'>, snap: Snapshot | null, now: number, act: Actions) {
   const { Box, Text, Button } = $.ui.resolve(e)
   const isTerminal = e.surface === 'terminal'
 
-  let logo = <Text color="suggestion">{LOGO_GLYPH}</Text>
+  let logo = <Text color={BRAND_AMBER}>{LOGO_GLYPH}</Text>
   if (e.surface !== 'terminal') {
     const { Svg } = $.ui.resolve(e)
-    logo = <Svg source={LOGO_SVG} alt="Krafterlabs" width={16} height={16} />
+    logo = <Svg source={LOGO_SVG} alt="Krafterlabs" width={LOGO_SIZE} height={LOGO_SIZE} />
   }
 
-  if (mode === 'fold') {
-    return (
-      <Box gap="sm" alignItems="center">
-        {logo}
-        <Button key="unfold" label="Krafterlabs ▸" onPress={act.onUnfold} />
-      </Box>
-    )
-  }
-
-  const open = <Button key="dashboard" label="ACP Dashboard ↗" onPress={act.onDashboard} />
+  const open = <Button key="dashboard" variant="primary" label="ACP Dashboard ↗" onPress={act.onDashboard} />
   const fold = <Button key="fold" label="▾" onPress={act.onFold} />
 
   if (snap === null) {
@@ -53,7 +44,7 @@ export function view($: EngineInterface, e: RenderInput<'AbovePrompt'>, mode: Mo
     snap.sessions > 0 && `${snap.sessions} ${snap.sessions === 1 ? 'session' : 'sessions'}`,
   ].filter(Boolean)
   const left = busy.length > 0 ? (
-    <Text color="success">● {busy.join(' · ')}</Text>
+    <Text><Text color={BRAND_AMBER}>●</Text> <Text bold>{busy.join(' · ')}</Text></Text>
   ) : (
     <Text dimColor>○ idle</Text>
   )
