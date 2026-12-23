@@ -1,10 +1,10 @@
 import { expect, test } from 'claude-code/testing'
 
-const stubs = (on: any, run?: (argv: string[]) => string | undefined) => {
+const stubs = (on: any, run?: (argv: string[]) => string | undefined, saved?: string) => {
   on('session.start', (_, e) => e)
   on('clock.now', () => ({ value: 1000 }))
   on('clock.every', () => ({ value: { cancel: () => {} } }))
-  on('store.get', () => ({ value: undefined }))
+  on('store.get', () => ({ value: saved }))
   on('store.set', () => ({ value: undefined }))
   on('command.register', () => ({ value: undefined }))
   on('process.run', (_: unknown, e: { argv: string[] }) => {
@@ -16,25 +16,30 @@ const stubs = (on: any, run?: (argv: string[]) => string | undefined) => {
 for (const surface of ['terminal', 'desktop'] as const) {
   const BAND = { plugin: 'krafterlabs-core', surface, component: 'AbovePrompt', props: { hasSurvey: false } } as const
 
-  test(`${surface}: the band draws the Dashboard button, and /krafterlabs-core:band fold swaps it for a chip`, async ($, on) => {
+  test(`${surface}: the collapse button removes the whole band, and /band on brings it back`, async ($, on) => {
+    const toasts: string[] = []
     stubs(on)
-    const ui = await $.ui.mount(BAND)
-    expect(await ui.find({ type: 'Button', key: 'dashboard' })).toBeDefined()
-    await $.command.run({ command: 'krafterlabs-core:band', args: 'fold' })
-    expect(await ui.find({ type: 'Button', key: 'unfold' })).toBeDefined()
-    expect(await ui.find({ type: 'Button', key: 'dashboard' })).toBeUndefined()
-    await ui.unmount()
-  })
-
-  test(`${surface}: the collapse button folds the band and unfold restores it`, async ($, on) => {
-    stubs(on)
+    on('ui.toast', (_: unknown, e: { text: string }) => {
+      toasts.push(e.text)
+      return { value: undefined }
+    })
     await $.command.run({ command: 'krafterlabs-core:band', args: 'on' })
     const ui = await $.ui.mount(BAND)
     await ui.press({ type: 'Button', key: 'fold' })
-    expect(await ui.find({ type: 'Button', key: 'dashboard' })).toBeUndefined()
-    await ui.press({ type: 'Button', key: 'unfold' })
+    expect(await ui.find({ type: 'Button' })).toBeUndefined()
+    expect(await ui.find({ type: 'Text' })).toBeUndefined()
+    expect(toasts.join()).toContain('/krafterlabs-core:band on')
+    await $.command.run({ command: 'krafterlabs-core:band', args: 'on' })
     expect(await ui.find({ type: 'Button', key: 'dashboard' })).toBeDefined()
     await $.command.run({ command: 'krafterlabs-core:band', args: 'off' })
+    await ui.unmount()
+  })
+
+  test(`${surface}: a fold saved by an earlier version stays hidden`, async ($, on) => {
+    stubs(on, undefined, 'fold')
+    await $.session.start({ source: 'startup', cwd: '/tmp' } as never)
+    const ui = await $.ui.mount(BAND)
+    expect(await ui.find({ type: 'Button' })).toBeUndefined()
     await ui.unmount()
   })
 
@@ -74,3 +79,12 @@ for (const surface of ['terminal', 'desktop'] as const) {
     })
   }
 }
+
+test('desktop: the logo is a tile as tall as the buttons beside it', async ($, on) => {
+  stubs(on)
+  await $.command.run({ command: 'krafterlabs-core:band', args: 'on' })
+  const ui = await $.ui.mount({ plugin: 'krafterlabs-core', surface: 'desktop', component: 'AbovePrompt', props: { hasSurvey: false } } as const)
+  expect(await ui.find({ type: 'Svg' })).toMatchObject({ props: { width: 28, height: 28 } })
+  await $.command.run({ command: 'krafterlabs-core:band', args: 'off' })
+  await ui.unmount()
+})

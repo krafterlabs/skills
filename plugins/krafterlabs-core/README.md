@@ -31,8 +31,7 @@ Restart Claude Code. The [main README](../../docs/installation.md) explains ever
 |---|---|
 | `/krafterlabs-core:band` | Turn the band on (same as `on`) |
 | `/krafterlabs-core:band on` | Show the band |
-| `/krafterlabs-core:band off` | Hide the band and make no `acp` calls |
-| `/krafterlabs-core:band fold` | Collapse the band to a one-button chip (same as the ▾ button) |
+| `/krafterlabs-core:band off` | Hide the band and make no `acp` calls (same as the ▾ button) |
 | `/acp` | Open the ACP dashboard |
 
 The choice is remembered across sessions and wins over the plugin config. The band is on by default; the `enabled` option in the plugin config changes that default.

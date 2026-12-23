@@ -82,10 +82,12 @@ export const register: Register = (on, options) => {
   on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
     const m = await read($, mode)
     if (m === 'off' || e.props.hasSurvey) return next(e)
-    return view($, e, m, await read($, snapshot), await $.clock.now(), {
+    return view($, e, await read($, snapshot), await $.clock.now(), {
       onDashboard: () => void openDashboard($),
-      onFold: () => void apply($, 'fold', true),
-      onUnfold: () => void apply($, 'on', true),
+      onFold: () => {
+        void apply($, 'off', true)
+        $.ui.toast('Band hidden. /krafterlabs-core:band on brings it back.')
+      },
     })
   })
 }
