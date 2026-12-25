@@ -115,6 +115,15 @@ class Workflows(unittest.TestCase):
         ci = self.text("ci.yml")
         self.assertIn("release.py check-bump", ci)
 
+    def test_no_workflow_approves_pull_requests(self):
+        ci = self.text("ci.yml")
+        self.assertNotIn("gh pr review", ci)
+        self.assertNotIn("pull-requests: write", ci)
+
+    def test_checkouts_do_not_persist_credentials(self):
+        ci = self.text("ci.yml")
+        self.assertEqual(ci.count("uses: actions/checkout@"), ci.count("persist-credentials: false"))
+
     def test_dependabot_covers_actions(self):
         self.assertIn("github-actions", (REPO / ".github" / "dependabot.yml").read_text())
 
