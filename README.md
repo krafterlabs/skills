@@ -33,7 +33,7 @@ Restart Claude Code. A plugin is always named `<plugin>@krafterlabs`. Adding it 
 
 | Plugin | What you get | Install |
 |---|---|---|
-| `krafterlabs-core` | The Krafterlabs band above the prompt: running ACP agents, providers nearest their quota, a Dashboard button. Needs the `acp` binary. [README](plugins/krafterlabs-core/README.md) | `claude plugin install krafterlabs-core@krafterlabs` |
+| `krafterlabs-core` | The Krafterlabs band above the prompt: who needs you, who is running, a Dashboard button. Needs the `acp` binary. [README](plugins/krafterlabs-core/README.md) | `claude plugin install krafterlabs-core@krafterlabs` |
 | `krafterlabs-design` | `ui-spec-designer`: a local-first UI/UX designer that asks what you are building, proposes directions, then writes a spec pack (DESIGN.md, a Figma-style DESIGN-SYSTEM.md, DTCG tokens, UX spec, agent brief, offline preview). [README](plugins/krafterlabs-design/README.md) | `claude plugin install krafterlabs-design@krafterlabs` |
 | `acp` | `acp-orchestrator` and `acp-worker`: delegate ACP work or do a ticket. [README](plugins/acp/README.md) | `claude plugin install acp@krafterlabs` |
 

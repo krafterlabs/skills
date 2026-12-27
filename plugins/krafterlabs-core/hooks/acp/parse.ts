@@ -1,8 +1,14 @@
-import type { Reading } from '../band/severity'
+import type { Agent, Quota, State, Ticket } from '../../types'
 
 type Json = Record<string, unknown>
 
-const parse = (text: string): Json | Json[] | null => {
+const NOISE = /\x1b\[[0-?]*[ -\/]*[@-~]|[\u0000-\u001f\u007f-\u009f\u2028-\u202e\u2066-\u2069]/g
+const MAX_TEXT = 80
+
+export const clean = (v: unknown): string =>
+  typeof v === 'string' ? v.replace(NOISE, ' ').replace(/ +/g, ' ').trim().slice(0, MAX_TEXT) : ''
+
+const parse = (text: string): unknown => {
   try {
     return JSON.parse(text)
   } catch {
@@ -10,44 +16,67 @@ const parse = (text: string): Json | Json[] | null => {
   }
 }
 
-export const counts = (stdout: string): { tasks: number; sessions: number } | null => {
-  const state = parse(stdout) as Json | null
-  if (!state || Array.isArray(state)) return null
-  const tickets = Array.isArray(state.tickets) ? (state.tickets as Json[]) : []
+const isObject = (v: unknown): v is Json => typeof v === 'object' && v !== null && !Array.isArray(v)
+
+const objects = (v: unknown): Json[] => (Array.isArray(v) ? v.filter(isObject) : [])
+
+const time = (v: unknown): string | undefined =>
+  typeof v === 'string' && !Number.isNaN(Date.parse(v)) ? v : undefined
+
+const ticket = (t: Json): Ticket[] => {
+  const id = clean(t.id)
+  const state = clean(t.state)
+  if (!id || !state) return []
+  const a = isObject(t.activity) ? t.activity : null
+  return [{
+    id,
+    name: clean(t.name),
+    role: clean(t.role),
+    state,
+    startedAt: time(t.started_at),
+    activity: a
+      ? { state: clean(a.state), tool: clean(a.tool), isHeuristic: a.heuristic === true, since: time(a.since) }
+      : undefined,
+  }]
+}
+
+const agent = (a: Json): Agent[] => {
+  const state = clean(a.state)
+  if (!state) return []
+  return [{ provider: clean(a.provider), folder: clean(a.folder), state, tool: clean(a.tool), since: time(a.since) }]
+}
+
+const anonymous = (count: unknown): Agent[] =>
+  Array.from({ length: typeof count === 'number' && count > 0 ? Math.min(Math.floor(count), 999) : 0 }, () => ({
+    provider: '',
+    folder: '',
+    state: 'unknown',
+    tool: '',
+  }))
+
+export const parseState = (stdout: string): State | null => {
+  const s = parse(stdout)
+  if (!isObject(s)) return null
+  const power = isObject(s.power) ? s.power : null
   return {
-    tasks: tickets.filter(t => t.state === 'running').length,
-    sessions: typeof state.running_agents === 'number' ? state.running_agents : 0,
+    tickets: objects(s.tickets).flatMap(ticket),
+    agents: Array.isArray(s.agents) ? objects(s.agents).flatMap(agent) : anonymous(s.running_agents),
+    isPaused: s.queue_paused === true,
+    trouble: clean(s.degraded) || (power?.warn === true ? clean(power.detail) : ''),
   }
 }
 
-export const ceilings = (stdout: string): Record<string, { ceiling: number; isOff: boolean }> => {
-  const cfg = parse(stdout) as Json | null
-  const providers = (cfg && !Array.isArray(cfg) ? cfg.providers : null) as Record<string, Json> | null
-  const out: Record<string, { ceiling: number; isOff: boolean }> = {}
-  for (const [name, p] of Object.entries(providers ?? {})) {
-    out[name] = {
-      ceiling: typeof p.quota_ceiling_pct === 'number' ? p.quota_ceiling_pct : 0,
-      isOff: p.enabled === false,
-    }
-  }
-  return out
-}
-
-export const readings = (
-  stdout: string,
-  known: Record<string, { ceiling: number; isOff: boolean }>,
-): Reading[] | null => {
+export const parseQuota = (stdout: string): Quota[] | null => {
   const rows = parse(stdout)
   if (!Array.isArray(rows)) return null
-  const top = new Map<string, number>()
-  for (const r of rows as Json[]) {
-    if (typeof r.provider !== 'string' || typeof r.percent !== 'number') continue
-    top.set(r.provider, Math.max(top.get(r.provider) ?? 0, r.percent))
-  }
-  return [...top].map(([name, percent]) => ({
-    name,
-    percent,
-    ceiling: known[name]?.ceiling ?? 0,
-    isOff: known[name]?.isOff ?? false,
-  }))
+  return objects(rows).flatMap(r =>
+    typeof r.percent === 'number' && clean(r.provider)
+      ? [{
+          provider: clean(r.provider),
+          pool: clean(r.pool),
+          percent: Math.round(r.percent),
+          ceiling: typeof r.ceiling_pct === 'number' ? r.ceiling_pct : 0,
+        }]
+      : [],
+  )
 }
