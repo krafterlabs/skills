@@ -2,7 +2,7 @@
 
 ## CI
 
-Pull requests run `ci.yml`: Python checks on 3.10 and 3.13, and the plugin job (Claude Code CLI pinned and cached) whenever plugins, tools or workflows changed. The `ci-ok` job summarises them and is the single required check on `master`, which also needs one approval; the `approve` job supplies it for same-repo pull requests once `ci-ok` passes. A new push to a pull request cancels that branch's earlier run; runs on `master` each get their own group, so one never cancels another that may be releasing. Dependabot keeps the actions up to date.
+Pull requests run `ci.yml`: Python checks on 3.10 and 3.13, and the plugin job (Claude Code CLI pinned and cached) whenever plugins, tools or workflows changed. The `ci-ok` job summarises them and is the single required check on `master`, which also needs one approval from a person; no workflow approves pull requests. A new push to a pull request cancels that branch's earlier run; runs on `master` each get their own group, so one never cancels another that may be releasing. Dependabot keeps the actions up to date.
 
 Run the same checks locally with `tools/check.sh`.
 
